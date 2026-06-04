@@ -113,6 +113,39 @@ export default function LandingPage() {
       status: "enabled",
       minPrice: 25000,
       maxPrice: 250000
+    },
+    {
+      id: "srv-2",
+      title: "Coding Project",
+      icon: "terminal",
+      description: "Web Apps, Python, Data Science, Java, C++, Android, and more.",
+      features: ["Web Apps (Laravel / React)", "Python & Data Science", "Java, C++, Android"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
+      status: "enabled",
+      minPrice: 150000,
+      maxPrice: 2500000
+    },
+    {
+      id: "srv-3",
+      title: "Presentasi Premium",
+      icon: "co_present",
+      description: "Desain presentasi PowerPoint, Canva, Pitch Deck berkualitas tinggi.",
+      features: ["PowerPoint Premium", "Desain Canva Elegan", "Pitch Deck Kompetisi"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
+      status: "enabled",
+      minPrice: 50000,
+      maxPrice: 500000
+    },
+    {
+      id: "srv-4",
+      title: "Layanan Desain",
+      icon: "design_services",
+      description: "Desain UI/UX Figma, Poster, Infografis, Logo, and Vector.",
+      features: ["UI/UX Figma Design", "Poster & Infografis Kuliah", "Vector & Skenario Diagram"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
+      status: "enabled",
+      minPrice: 75000,
+      maxPrice: 1000000
     }
   ]);
 

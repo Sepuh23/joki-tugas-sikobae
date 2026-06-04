@@ -82,6 +82,7 @@ export default function LandingPage() {
     testimonialsSubtitle: "Lebih dari 1,000+ mahasiswa terdaftar puas dengan layanan konseling akademik kami.",
     ctaTitle: "Sudah Siap Menyelesaikan Tugasmu?",
     ctaDescription: "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
+    ctaButtonText: "Chat WhatsApp Sekarang",
     lastCommit: "Never Synced",
     lastCommitHash: ""
   });
@@ -100,15 +101,32 @@ export default function LandingPage() {
   // Database testimonials
   const [approvedTestimonials, setApprovedTestimonials] = useState<Testimonial[]>([]);
   
-  // Dynamic Services Catalog state
-  const [activeServices, setActiveServices] = useState<Service[]>([]);
+  // Dynamic Services Catalog state with deep fallback
+  const [activeServices, setActiveServices] = useState<Service[]>([
+    {
+      id: "srv-1",
+      title: "Tugas Kuliah",
+      icon: "article",
+      description: "Makalah, Essay, Review Jurnal Ilmiah, & Laporan Praktikum berkualitas.",
+      features: ["Makalah & Essay", "Review Jurnal Ilmiah", "Laporan Praktikum"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
+      status: "enabled",
+      minPrice: 25000,
+      maxPrice: 250000
+    }
+  ]);
 
   const loadServices = () => {
     fetch("/api/services")
-      .then(r => r.json())
+      .then(r => {
+        if (!r.ok) throw new Error("Network response was not ok");
+        return r.json();
+      })
       .then(data => {
-        const enabled = data.filter((s: any) => s.status === "enabled");
-        setActiveServices(enabled);
+        if (Array.isArray(data) && data.length > 0) {
+          const enabled = data.filter((s: any) => s.status === "enabled");
+          setActiveServices(enabled);
+        }
       })
       .catch(e => console.error("Error loading services", e));
   };
@@ -139,6 +157,16 @@ export default function LandingPage() {
   const [inputText, setInputText] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [showWelcomeBubble, setShowWelcomeBubble] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  // Scroll to top visibility check
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // Proactive theme: Show welcome bubble after 5s
   useEffect(() => {
@@ -1188,6 +1216,11 @@ export default function LandingPage() {
             </div>
             <p className="text-sm text-on-surface-variant">Solusi akademik terpercaya untuk kesuksesan belajar mahasiswa.</p>
             <p className="text-xs text-on-surface-variant mt-4">© 2026 JokiTugas Sikobae. All rights reserved.</p>
+            <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400 font-mono">
+              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+              <span>Status: {siteSettings.lastCommit !== "Never Synced" ? "Synced" : "Draft Mode"}</span>
+              {siteSettings.lastCommitHash && <span className="opacity-60">• {siteSettings.lastCommitHash.slice(0, 7)}</span>}
+            </div>
             <div className="flex gap-4 mt-3">
               <a href="https://github.com" target="_blank" className="text-slate-400 hover:text-primary transition" title="GitHub Project">
                 <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
@@ -1871,6 +1904,20 @@ export default function LandingPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* ══════════ BACK TO TOP ══════════ */}
+      {showScrollTop && (
+        <motion.button
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="fixed bottom-6 right-24 z-40 w-12 h-12 rounded-full bg-primary text-white shadow-xl flex items-center justify-center cursor-pointer transition-transform hover:shadow-2xl"
+        >
+          <span className="material-symbols-outlined">arrow_upward</span>
+        </motion.button>
       )}
 
     </div>

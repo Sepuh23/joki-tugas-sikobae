@@ -1,6 +1,6 @@
 {
-  "name": "Sikobae Admin",
-  "description": "Premium academic assignment services management platform for Sikobae",
+  "name": "JokiTugas Sikobae",
+  "description": "Layanan Jasa Akademik Premium No. 1 di Indonesia - Solusi Tugas Kuliah & Project",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

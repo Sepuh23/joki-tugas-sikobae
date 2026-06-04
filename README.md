@@ -2,37 +2,31 @@
 
 Layanan Jasa Akademik Premium No. 1 di Indonesia. Solusi cepat, rapi, dan terpercaya untuk seluruh kebutuhan tugas perkuliahan, coding project, desain slide presentasi, dan media kreatif Anda.
 
-## Fitur Utama
+## 🌟 Fitur Utama
 
-- **AI Academic Assistant**: Konsultasi cerdas berbasis AI untuk membedah kebutuhan tugas Anda.
-- **Admin Handoff**: Transisi mulus dari AI ke admin manusia untuk penyelesaian tugas yang lebih kompleks.
-- **Dynamic Services**: Katalog layanan yang selalu diperbarui mulai dari Coding, Makalah, hingga Desain.
-- **Testimonial Engine**: Sistem testimoni real-time dari ribuan mahasiswa yang puas.
-- **Dark/Light Mode**: Tampilan premium yang nyaman di mata untuk sesi begadang mengerjakan tugas.
+- **🚀 AI Academic Assistant**: Konsultasi cerdas berbasis AI untuk membedah kebutuhan tugas Anda secara real-time.
+- **🎧 Admin Handoff**: Transisi mulus dari AI ke admin manusia untuk penyelesaian tugas yang lebih kompleks dan negosiasi harga.
+- **📚 Dynamic Services**: Katalog layanan yang selalu diperbarui mulai dari Coding, Makalah, hingga Desain Slide.
+- **⭐ Testimonial Engine**: Sistem testimoni real-time dari ribuan mahasiswa yang puas dengan fitur submit ulasan.
+- **🌗 Dark/Light Mode**: Tampilan premium yang nyaman di mata untuk sesi begadang mengerjakan tugas.
+- **📱 Responsive Design**: Optimal diakses dari perangkat mobile maupun desktop.
 
-## Teknologi
+## 🛠️ Teknologi
 
 - **Frontend**: React 19, Vite, Tailwind CSS, Motion (Framermotion).
-- **Backend**: Express.js, WebSocket (WS) untuk update real-time.
-- **AI**: Google Gemini API integration.
+- **Backend**: Express.js terintegrasi dengan Google Gemini API.
+- **Animations**: Motion for React untuk transisi halus dan interaktif.
 
-## Cara Menjalankan
+## ☁️ Deployment ke GitHub
 
-1. Clone repositori ini.
-2. Jalankan `npm install` untuk menginstall dependensi.
-3. Buat file `.env` dan masukkan `GEMINI_API_KEY`.
-4. Jalankan `npm run dev` untuk memulai development server.
-5. Jalankan `npm run build` untuk produksi.
+Proyek ini dikembangkan di **Google AI Studio Build**. Untuk menyimpan perubahan Anda secara permanen ke repositori GitHub pribadi Anda:
 
-## Integrasi GitHub di AI Studio
-
-Project ini dikembangkan menggunakan **Google AI Studio Build**. Untuk melakukan commit ke repositori GitHub Anda sendiri:
-
-1. Di AI Studio, buka tab **Settings** (ikon roda gigi).
+1. Klik ikon **Settings** (Roda Gigi) di sisi kanan atas editor AI Studio.
 2. Pilih menu **GitHub**.
-3. Hubungkan akun GitHub Anda dan pilih repositori target.
-4. Klik **Push/Commit** untuk mengirimkan perubahan kode dari sandboxed environment ini ke repositori Anda.
+3. Hubungkan akun GitHub Anda jika belum terhubung.
+4. Pilih repositori target atau buat repositori baru.
+5. Klik tombol **Push** untuk mengirimkan kode terbaru dari environment ini ke GitHub Anda.
 
 ---
 
-Dikembangkan dengan ❤️ untuk membantu mahasiswa Indonesia.
+Dikembangkan dengan ❤️ untuk kemajuan pendidikan mahasiswa Indonesia.

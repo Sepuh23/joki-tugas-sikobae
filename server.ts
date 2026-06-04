@@ -1,5 +1,6 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
 import { createServer as createViteServer } from "vite";
@@ -418,6 +419,55 @@ let activityLogs = [
 ];
 
 let visitorCount = 1254;
+
+// ════════════ PERSISTENCE ENGINE (LOCAL JSON STORAGE) ════════════
+const STORE_PATH = path.join(process.cwd(), "data-store.json");
+
+function loadData() {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(STORE_PATH, "utf-8"));
+      if (parsed.users) users = parsed.users;
+      if (parsed.roles) roles = parsed.roles;
+      if (parsed.orders) orders = parsed.orders;
+      if (parsed.settings) settings = parsed.settings;
+      if (parsed.aiSettings) aiSettings = parsed.aiSettings;
+      if (parsed.testimonials) testimonials = parsed.testimonials;
+      if (parsed.services) services = parsed.services;
+      if (parsed.chatSessions) chatSessions = parsed.chatSessions;
+      if (parsed.activityLogs) activityLogs = parsed.activityLogs;
+      console.log("[STORAGE] Successfully loaded dynamic state from data-store.json");
+    } else {
+      console.log("[STORAGE] No data-store.json found, using defaults");
+    }
+  } catch (err) {
+    console.error("[STORAGE] Failed to load data-store.json", err);
+  }
+}
+
+function saveData() {
+  try {
+    const dataToWrite = {
+      users,
+      roles,
+      orders,
+      settings,
+      aiSettings,
+      testimonials,
+      services,
+      chatSessions,
+      activityLogs
+    };
+    fs.writeFileSync(STORE_PATH, JSON.stringify(dataToWrite, null, 2), "utf-8");
+    console.log("[STORAGE] State saved to data-store.json");
+  } catch (err) {
+    console.error("[STORAGE] Failed to save state to data-store.json", err);
+  }
+}
+
+// Initial hydration from local file store
+loadData();
+
 
 // Lazy initialization of Gemini Client
 let geminiClient: GoogleGenAI | null = null;
@@ -850,6 +900,7 @@ app.post("/api/orders", (req, res) => {
     type: "handoff"
   });
 
+  saveData();
   res.status(201).json(newOrder);
 });
 
@@ -868,6 +919,7 @@ app.put("/api/orders/:id", (req, res) => {
   if (price !== undefined) order.price = parseInt(price as any);
   if (status !== undefined) order.status = status;
 
+  saveData();
   res.json(order);
 });
 
@@ -879,6 +931,7 @@ app.delete("/api/orders/:id", (req, res) => {
   }
 
   const removed = orders.splice(idx, 1)[0];
+  saveData();
   res.json({ success: true, removed });
 });
 
@@ -917,6 +970,7 @@ app.post("/api/settings", (req, res) => {
   if (ctaDescription !== undefined) settings.ctaDescription = ctaDescription;
   if (ctaButtonText !== undefined) settings.ctaButtonText = ctaButtonText;
 
+  saveData();
   res.json(settings);
 });
 
@@ -932,6 +986,7 @@ app.post("/api/ai-settings", (req, res) => {
   if (model !== undefined) aiSettings.model = model;
   if (systemPrompt !== undefined) aiSettings.systemPrompt = systemPrompt;
 
+  saveData();
   res.json(aiSettings);
 });
 
@@ -968,6 +1023,7 @@ app.post("/api/testimonials", (req, res) => {
     type: "testimonial"
   });
 
+  saveData();
   res.json(newFeedback);
 });
 
@@ -988,6 +1044,7 @@ app.post("/api/testimonials/:id/approve", (req, res) => {
     type: "testimonial"
   });
 
+  saveData();
   res.json({ success: true, feedback });
 });
 
@@ -999,6 +1056,7 @@ app.delete("/api/testimonials/:id", (req, res) => {
   }
 
   const removed = testimonials.splice(idx, 1)[0];
+  saveData();
   res.json({ success: true, removed });
 });
 
@@ -1032,64 +1090,67 @@ app.post("/api/services", (req, res) => {
   };
 
   services.push(newService);
-
-  activityLogs.unshift({
-    id: `act-srv-${Date.now()}`,
-    title: title,
-    description: `Service "${title}" added with status "${newService.status}"`,
-    ago: "Just now",
-    type: "user"
-  });
-
-  res.json(newService);
-});
-
-app.put("/api/services/:id", (req, res) => {
-  const { id } = req.params;
-  const { title, icon, description, features, whatsappLink, status, minPrice, maxPrice } = req.body;
-  
-  const service = services.find(s => s.id === id);
-  if (!service) {
-    return res.status(404).json({ error: "Service not found." });
-  }
-
-  if (title !== undefined) service.title = title;
-  if (icon !== undefined) service.icon = icon;
-  if (description !== undefined) service.description = description;
-  if (features !== undefined) {
-    service.features = Array.isArray(features)
-      ? features
-      : typeof features === "string"
-      ? features.split(",").map((f: string) => f.trim()).filter(Boolean)
-      : [];
-  }
-  if (whatsappLink !== undefined) service.whatsappLink = whatsappLink;
-  if (status !== undefined) service.status = status;
-  if (minPrice !== undefined) (service as any).minPrice = parseInt(minPrice);
-  if (maxPrice !== undefined) (service as any).maxPrice = parseInt(maxPrice);
-
-  res.json(service);
-});
-
-app.delete("/api/services/:id", (req, res) => {
-  const { id } = req.params;
-  const idx = services.findIndex(s => s.id === id);
-  if (idx === -1) {
-    return res.status(404).json({ error: "Service not found." });
-  }
-
-  const removed = services.splice(idx, 1)[0];
-  
-  activityLogs.unshift({
-    id: `act-srv-del-${Date.now()}`,
-    title: removed.title,
-    description: `Service "${removed.title}" deleted`,
-    ago: "Just now",
-    type: "user"
-  });
-
-  res.json({ success: true, removed });
-});
+ 
+   activityLogs.unshift({
+     id: `act-srv-${Date.now()}`,
+     title: title,
+     description: `Service "${title}" added with status "${newService.status}"`,
+     ago: "Just now",
+     type: "user"
+   });
+ 
+   saveData();
+   res.json(newService);
+ });
+ 
+ app.put("/api/services/:id", (req, res) => {
+   const { id } = req.params;
+   const { title, icon, description, features, whatsappLink, status, minPrice, maxPrice } = req.body;
+   
+   const service = services.find(s => s.id === id);
+   if (!service) {
+     return res.status(404).json({ error: "Service not found." });
+   }
+ 
+   if (title !== undefined) service.title = title;
+   if (icon !== undefined) service.icon = icon;
+   if (description !== undefined) service.description = description;
+   if (features !== undefined) {
+     service.features = Array.isArray(features)
+       ? features
+       : typeof features === "string"
+       ? features.split(",").map((f: string) => f.trim()).filter(Boolean)
+       : [];
+   }
+   if (whatsappLink !== undefined) service.whatsappLink = whatsappLink;
+   if (status !== undefined) service.status = status;
+   if (minPrice !== undefined) (service as any).minPrice = parseInt(minPrice);
+   if (maxPrice !== undefined) (service as any).maxPrice = parseInt(maxPrice);
+ 
+   saveData();
+   res.json(service);
+ });
+ 
+ app.delete("/api/services/:id", (req, res) => {
+   const { id } = req.params;
+   const idx = services.findIndex(s => s.id === id);
+   if (idx === -1) {
+     return res.status(404).json({ error: "Service not found." });
+   }
+ 
+   const removed = services.splice(idx, 1)[0];
+   
+   activityLogs.unshift({
+     id: `act-srv-del-${Date.now()}`,
+     title: removed.title,
+     description: `Service "${removed.title}" deleted`,
+     ago: "Just now",
+     type: "user"
+   });
+ 
+   saveData();
+   res.json({ success: true, removed });
+ });
 
 
 // 4. CHAT SUPPORT API

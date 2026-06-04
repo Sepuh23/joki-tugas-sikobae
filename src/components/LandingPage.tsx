@@ -156,7 +156,7 @@ export default function LandingPage() {
         return r.json();
       })
       .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           const enabled = data.filter((s: any) => s.status === "enabled");
           setActiveServices(enabled);
         }

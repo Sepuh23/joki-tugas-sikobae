@@ -1,0 +1,1814 @@
+import { useState, useEffect, useRef, FormEvent } from "react";
+import { Testimonial, ChatSession, ChatMessage, Service } from "../types";
+
+export default function LandingPage() {
+  // Mobile detection for chat widget
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  // Theme state for Landing Page
+  const [landingTheme, setLandingTheme] = useState<"light" | "dark">(() => {
+    return (localStorage.getItem("landingTheme") as "light" | "dark") || "light";
+  });
+
+  const toggleLandingTheme = () => {
+    const newTheme = landingTheme === "light" ? "dark" : "light";
+    setLandingTheme(newTheme);
+    localStorage.setItem("landingTheme", newTheme);
+  };
+
+  // Website Settings State
+  const [siteSettings, setSiteSettings] = useState({
+    websiteName: "JokiTugas Sikobae",
+    logo: "spa",
+    whatsapp: "081234567890",
+    instagram: "sikobae.academic",
+    email: "halo@sikobae.com",
+    businessInfo: "Layanan Jasa Akademik Premium No. 1 di Indonesia. Solusi cepat, rapi, dan terpercaya untuk seluruh kebutuhan tugas perkuliahan, coding project, desain slide presentasi, dan media kreatif Anda.",
+    heroTitle: "Bantu Tugasmu Tanpa Ribet",
+    heroSubtitle: "Fokuskah pada hal yang penting. Biarkan asisten akademikmu menyelesaikan tugas makalah, coding project, presentasi, dan analisis data dengan jaminan review premium & kerahasiaan identitas 100%.",
+    heroButtonText: "Pesan Sekarang",
+    servicesTitle: "Jenis Jasa Kami",
+    servicesSubtitle: "Kami menyediakan solusi komprehensif bagi segala kesulitan tugas kuliah Anda.",
+    testimonialsTitle: "Apa Kata Mereka?",
+    testimonialsSubtitle: "Lebih dari 1,000+ mahasiswa terdaftar puas dengan layanan konseling akademik kami.",
+    ctaTitle: "Sudah Siap Menyelesaikan Tugasmu?",
+    ctaDescription: "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
+    ctaButtonText: "Chat WhatsApp Sekarang"
+  });
+
+  const loadSettings = () => {
+    fetch("/api/settings")
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.websiteName) {
+          setSiteSettings(prev => ({ ...prev, ...data }));
+        }
+      })
+      .catch(e => console.error("Error loading settings", e));
+  };
+
+  // Database testimonials
+  const [approvedTestimonials, setApprovedTestimonials] = useState<Testimonial[]>([]);
+  
+  // Dynamic Services Catalog state
+  const [activeServices, setActiveServices] = useState<Service[]>([]);
+
+  const loadServices = () => {
+    fetch("/api/services")
+      .then(r => r.json())
+      .then(data => {
+        const enabled = data.filter((s: any) => s.status === "enabled");
+        setActiveServices(enabled);
+      })
+      .catch(e => console.error("Error loading services", e));
+  };
+
+  const handleKonsultasiDulu = (serviceTitle: string) => {
+    const text = `Saya ingin konsultasi tentang layanan ${serviceTitle}`;
+    setChatOpen(true);
+    if (!clientName) {
+      setPendingText(text);
+      setPendingSource("fab");
+    } else {
+      handleSendFABMsg(text);
+    }
+  };
+  
+  // Testimoni Baru (Guest Submit/Publish)
+  const [showTestimonialForm, setShowTestimonialForm] = useState(false);
+  const [newTestimonialName, setNewTestimonialName] = useState("");
+  const [newTestimonialRole, setNewTestimonialRole] = useState("");
+  const [newTestimonialScore, setNewTestimonialScore] = useState(5);
+  const [newTestimonialReview, setNewTestimonialReview] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  // Floating AI Chat state
+  const [chatOpen, setChatOpen] = useState(false);
+  const [session, setSession] = useState<ChatSession | null>(null);
+  const [inputText, setInputText] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [showWelcomeBubble, setShowWelcomeBubble] = useState(false);
+
+  // Proactive theme: Show welcome bubble after 5s
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (!chatOpen && !session) {
+        setShowWelcomeBubble(true);
+      }
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [chatOpen, session]);
+
+  // AI Consultation Flow State
+  const [consultationStep, setConsultationStep] = useState(0);
+  const [consultationData, setConsultationData] = useState({
+    taskDescription: "",
+    deadline: "",
+    subject: "",
+    difficulty: "",
+    requirements: ""
+  });
+  const [showConsultationSummary, setShowConsultationSummary] = useState(false);
+
+  // User Identity Profile Configuration
+  const [clientName, setClientName] = useState<string>(() => localStorage.getItem("sikobae_client_name") || "");
+  const [clientEmail, setClientEmail] = useState<string>(() => localStorage.getItem("sikobae_client_email") || "");
+  const [showIdentityModal, setShowIdentityModal] = useState(false);
+  const [pendingText, setPendingText] = useState("");
+  const [pendingSource, setPendingSource] = useState<"fab" | "section">("fab");
+  const [userNameInput, setUserNameInput] = useState("");
+  const [userEmailInput, setUserEmailInput] = useState("");
+  const [preRegisterMode, setPreRegisterMode] = useState<"ai_mode" | "waiting_admin">("ai_mode");
+
+  const handleIdentitySubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!userNameInput.trim() || !userEmailInput.trim()) return;
+
+    const realName = userNameInput.trim();
+    const realEmail = userEmailInput.trim();
+
+    localStorage.setItem("sikobae_client_name", realName);
+    localStorage.setItem("sikobae_client_email", realEmail);
+    setClientName(realName);
+    setClientEmail(realEmail);
+    setShowIdentityModal(false);
+
+    const initText = pendingText || "Halo! Saya ingin konsultasi tugas.";
+    setPendingText("");
+
+    if (pendingSource === "section" && pendingText) {
+      // Execute section message logic with real name
+      const userMsg = { id: `su-${Date.now()}`, text: pendingText, sender: "user" as const, timestamp: getCurrentTime() };
+      setSectionMessages(prev => [...prev, userMsg]);
+      setSectionTyping(true);
+
+      try {
+        const initText = pendingText || "Halo! Saya ingin konsultasi tugas.";
+        const tempSession = await initiateChatSession(initText, realName, realEmail);
+        
+        setConsultationData(prev => ({ ...prev, taskDescription: initText }));
+        setConsultationStep(1);
+        processConsultationStep(1, initText, tempSession);
+        
+        // Open the floating chat instead of staying in section for a better experience
+        setChatOpen(true);
+        setSectionTyping(false);
+      } catch (e) {
+        setSectionTyping(false);
+      }
+    } else {
+      // FAB Chat Flow
+      const initText = pendingText || "Halo! Saya ingin konsultasi tugas.";
+      const active = await initiateChatSession(initText, realName, realEmail, preRegisterMode);
+      if (active.status === "ai_mode") {
+        setConsultationData(prev => ({ ...prev, taskDescription: initText }));
+        setConsultationStep(1);
+        processConsultationStep(1, initText, active);
+      }
+    }
+  };
+  
+  // Quick reply prompt templates
+  const [showQuickReplies, setShowQuickReplies] = useState(true);
+
+  // Section chat preview state
+  const [sectionMessages, setSectionMessages] = useState<any[]>([
+    { id: "s-init", text: "Halo! Ada tugas yang bisa dibantu hari ini? 😊", sender: "ai", timestamp: "10:30 AM" },
+    { id: "s-usr", text: "Saya butuh makalah sosiologi, deadline besok malam, bisa?", sender: "user", timestamp: "10:30 AM" }
+  ]);
+  const [sectionInput, setSectionInput] = useState("");
+  const [sectionTyping, setSectionTyping] = useState(false);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const sectionEndRef = useRef<HTMLDivElement>(null);
+
+  const loadApprovedTestimonials = () => {
+    fetch("/api/testimonials")
+      .then(r => r.json())
+      .then(data => {
+        const approved = data.filter((t: Testimonial) => t.status === "approved");
+        setApprovedTestimonials(approved);
+      })
+      .catch(e => console.error("Error loading testimonials", e));
+  };
+
+  // Fetch testimonies, services, and website settings on mount
+  useEffect(() => {
+    loadApprovedTestimonials();
+    loadServices();
+    loadSettings();
+  }, []);
+
+  const handleSubmitTestimonial = async (e: FormEvent) => {
+    e.preventDefault();
+    setSubmitError("");
+    setSubmitSuccess(false);
+
+    if (!newTestimonialName.trim() || !newTestimonialRole.trim() || !newTestimonialReview.trim()) {
+      setSubmitError("Silakan isi nama lengkap, jurusan/prodi, dan pesan testimoni Anda.");
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/testimonials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newTestimonialName.trim(),
+          role: newTestimonialRole.trim(),
+          score: newTestimonialScore,
+          review: newTestimonialReview.trim(),
+          approveImmediately: true
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error("Gagal mengirimkan testimoni.");
+      }
+
+      await response.json();
+      setSubmitSuccess(true);
+      setNewTestimonialName("");
+      setNewTestimonialRole("");
+      setNewTestimonialScore(5);
+      setNewTestimonialReview("");
+      loadApprovedTestimonials();
+
+      setTimeout(() => {
+        setShowTestimonialForm(false);
+        setSubmitSuccess(false);
+      }, 2000);
+    } catch (err: any) {
+      setSubmitError(err.message || "Terjadi ralat ketika mempublikasikan masukan Anda.");
+    }
+  };
+
+  // Sync scroll for chat FAB
+  useEffect(() => {
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [session?.messages, isTyping, chatOpen]);
+
+  // Sync scroll for page content chat preview
+  useEffect(() => {
+    if (sectionEndRef.current) {
+      sectionEndRef.current.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [sectionMessages, sectionTyping]);
+
+  // Real-time synchronization layer via WebSockets
+  useEffect(() => {
+    if (!session?.id) return;
+
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: any = null;
+
+    const connectWS = () => {
+      const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+      const wsUrl = `${wsProtocol}//${window.location.host}`;
+      
+      const socket = new WebSocket(wsUrl);
+      ws = socket;
+
+      socket.onopen = () => {
+        // Register this session connection
+        socket.send(JSON.stringify({
+          type: "register",
+          sessionId: session.id,
+          isAdmin: false
+        }));
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const payload = JSON.parse(event.data);
+          
+          if (payload.type === "session_update" && payload.session?.id === session.id) {
+            setSession(payload.session);
+          } else if (payload.type === "typing" && payload.sessionId === session.id) {
+            if (payload.sender === "admin") {
+              setSession(prev => {
+                if (!prev) return prev;
+                return {
+                  ...prev,
+                  isAdminTyping: !!payload.isTyping
+                };
+              });
+            }
+          }
+        } catch (e) {
+          console.error("WS error parsing message", e);
+        }
+      };
+
+      socket.onclose = () => {
+        reconnectTimeout = setTimeout(connectWS, 3050);
+      };
+
+      socket.onerror = () => {
+        socket.close();
+      };
+    };
+
+    connectWS();
+
+    return () => {
+      if (ws) {
+        ws.close();
+      }
+      if (reconnectTimeout) {
+        clearTimeout(reconnectTimeout);
+      }
+    };
+  }, [session?.id]);
+
+  // Helper: Format Time
+  const getCurrentTime = () => {
+    const d = new Date();
+    let hours = d.getHours();
+    let minutes: any = d.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+    minutes = minutes < 10 ? '0' + minutes : minutes;
+    return `${hours}:${minutes} ${ampm}`;
+  };
+
+  // Helper init chat-session
+  const initiateChatSession = async (initialText: string, customName?: string, customEmail?: string, initialStatus?: "ai_mode" | "waiting_admin") => {
+    const finalName = customName || clientName || "Student Guest";
+    const finalEmail = customEmail || clientEmail || "guest@sikobae.edu";
+    const statusParam = initialStatus || "ai_mode";
+    
+    try {
+      const response = await fetch("/api/chats/initiate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userName: finalName,
+          userEmail: finalEmail,
+          initialMessage: initialText,
+          status: statusParam,
+          requestType: initialText.toLowerCase().includes("laravel") || initialText.toLowerCase().includes("web")
+            ? "Web Development (Laravel)" 
+            : "Academic Advisory"
+        })
+      });
+      const data = await response.json();
+      setSession(data);
+      setShowQuickReplies(false);
+      return data;
+    } catch (e) {
+      console.error(e);
+      // Client-side fallback if server offline
+      const tempId = `chat-${Date.now()}`;
+      const fallback: ChatSession = {
+        id: tempId,
+        userName: finalName,
+        userEmail: finalEmail,
+        lastMessage: initialText,
+        requestType: "Academic Advisory",
+        status: statusParam,
+        timestamp: getCurrentTime(),
+        dateStr: new Date().toISOString(),
+        messages: [
+          { id: "m-init", text: "Chat started", sender: "system", timestamp: getCurrentTime() },
+          ...(statusParam === "waiting_admin" ? [
+            { id: "m-sys-contact", text: "User requested human admin takeover.", sender: "system" as any, timestamp: getCurrentTime() },
+            { id: "m-sys-alert", text: "🔴 Sedang menghubungi admin... Mohon tunggu beberapa saat.", sender: "system" as any, timestamp: getCurrentTime() }
+          ] : []),
+          { id: "m-user-1", text: initialText, sender: "user", timestamp: getCurrentTime() }
+        ]
+      };
+      setSession(fallback);
+      setShowQuickReplies(false);
+      return fallback;
+    }
+  };
+
+  // Trigger server-side Gemini reply
+  const triggerAIReply = async (activeSession: ChatSession) => {
+    setIsTyping(true);
+    try {
+      const response = await fetch(`/api/chats/${activeSession.id}/ai-reply`, {
+        method: "POST"
+      });
+      const data = await response.json();
+      setSession(data.session);
+    } catch (e) {
+      console.error(e);
+      // Fallback response with delay
+      setTimeout(() => {
+        const fallbackMsg: ChatMessage = {
+          id: `msg-fallback-${Date.now()}`,
+          text: "Halo! Saya asisten Sikobae. Tim ahli kami siap membantu Anda menyelesaikan tugas ini secara tuntas dengan jaminan kualitas terbaik. Hubungi admin untuk detail pemesanan ya! 😊",
+          sender: "ai",
+          timestamp: getCurrentTime()
+        };
+        setSession(prev => {
+          if (!prev) return prev;
+          const updated = { ...prev };
+          updated.messages = [...updated.messages, fallbackMsg];
+          updated.lastMessage = fallbackMsg.text;
+          return updated;
+        });
+      }, 1000);
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  // Initiate message in Section Chat
+  const handleSendSectionMsg = async () => {
+    const text = sectionInput.trim();
+    if (!text) return;
+    setSectionInput("");
+
+    if (!clientName) {
+      setPendingText(text);
+      setPendingSource("section");
+      setShowIdentityModal(true);
+      return;
+    }
+
+    // Add user message to preview list
+    const userMsg = { id: `su-${Date.now()}`, text, sender: "user", timestamp: getCurrentTime() };
+    setSectionMessages(prev => [...prev, userMsg]);
+    setSectionTyping(true);
+
+    try {
+      // Auto register to active chat support so admins can notice
+      const tempSession = await initiateChatSession(text);
+      
+      // Redirect to main FAB chat for the multi-step flow
+      setChatOpen(true);
+      setConsultationData(prev => ({ ...prev, taskDescription: text }));
+      setConsultationStep(1);
+      processConsultationStep(1, text, tempSession);
+      setSectionTyping(false);
+
+    } catch (e) {
+      setSectionTyping(false);
+    }
+  };
+
+  const [typingTimer, setTypingTimer] = useState<any>(null);
+
+  const registerUserTyping = (isTypingState: boolean) => {
+    if (!session?.id) return;
+    fetch(`/api/chats/${session.id}/typing`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isTyping: isTypingState, sender: "user" })
+    }).catch(() => {});
+  };
+
+  const handleInputChange = (val: string) => {
+    setInputText(val);
+    if (!session?.id) return;
+    if (!typingTimer) {
+      registerUserTyping(true);
+    } else {
+      clearTimeout(typingTimer);
+    }
+    const timer = setTimeout(() => {
+      registerUserTyping(false);
+      setTypingTimer(null);
+    }, 2000);
+    setTypingTimer(timer);
+  };
+
+  // SEND FAB MESSAGE
+  const handleSendFABMsg = async (customText?: string) => {
+    const text = (customText || inputText).trim();
+    if (!text) return;
+    setInputText("");
+
+    if (typingTimer) {
+      clearTimeout(typingTimer);
+      setTypingTimer(null);
+    }
+    registerUserTyping(false);
+
+    if (!clientName) {
+      setPendingText(text);
+      setPendingSource("fab");
+      setShowIdentityModal(true);
+      return;
+    }
+
+    if (!session) {
+      // Start thread with consultation flow step 0
+      const initSession = await initiateChatSession(text);
+      if (initSession.status === "ai_mode") {
+        setConsultationData(prev => ({ ...prev, taskDescription: text }));
+        setConsultationStep(1);
+        processConsultationStep(1, text, initSession);
+      }
+    } else {
+      // Append text
+      try {
+        const msgRes = await fetch(`/api/chats/${session.id}/messages`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, sender: "user" })
+        });
+        const updated = await msgRes.json();
+        setSession(updated);
+        
+        if (updated.status === "ai_mode") {
+          const nextStep = consultationStep + 1;
+          setConsultationStep(nextStep);
+          processConsultationStep(nextStep, text, updated);
+        }
+      } catch (e) {
+        // Fallback or handle error
+      }
+    }
+  };
+
+  const processConsultationStep = async (step: number, userInput: string, currentSession: ChatSession) => {
+    setIsTyping(true);
+    let aiText = "";
+
+    const data = { ...consultationData };
+    if (step === 1) data.taskDescription = userInput;
+    else if (step === 2) data.deadline = userInput;
+    else if (step === 3) data.subject = userInput;
+    else if (step === 4) data.difficulty = userInput;
+    else if (step === 5) data.requirements = userInput;
+    setConsultationData(data);
+
+    // AI logic state machine for consultation
+    if (step === 1) {
+      aiText = `Halo Kak ${clientName}! Siap, tugas asisten Sikobae akan mengevaluasi permintaan Kakak. Untuk memudahkan Admin, kapan **Deadline** tugas ini harus dikumpulkan? (e.g., Besok Pagi, 3 Hari Lagi, atau Tanggal Spesifik)`;
+    } else if (step === 2) {
+      aiText = `Diterima. Untuk **Mata Kuliah / Subjek** apa tugas ini dikerjakan? (e.g. Akuntansi Biaya, Algoritma, atau Hukum Perdata)`;
+    } else if (step === 3) {
+      aiText = `Oke, subjek ${userInput} sudah tercatat. Seberapa **Sulit** tugas ini menurut Kakak? (Mudah / Sedang / Sangat Rumit)`;
+    } else if (step === 4) {
+      aiText = `Terakhir, apakah ada **Instruksi Tambahan** khusus dari dosen? Jika ada file pendamping, nanti bisa dikirim ke Admin CS. Silakan ketik detailnya di sini, Kak.`;
+    } else if (step === 5) {
+      // Finalizing consultation
+      setIsTyping(false);
+      setShowConsultationSummary(true);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/chats/${currentSession.id}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: aiText, sender: "ai" })
+      });
+      const updated = await response.json();
+      setSession(updated);
+    } catch (e) {
+      // Fallback
+    } finally {
+      setIsTyping(false);
+    }
+  };
+
+  const getPriceEstimate = () => {
+    // Basic heuristic: match keyword in description to services min/max price
+    const desc = consultationData.taskDescription.toLowerCase();
+    const sub = consultationData.subject.toLowerCase();
+    
+    let matchedService = activeServices.find(s => 
+      desc.includes(s.title.toLowerCase()) || 
+      sub.includes(s.title.toLowerCase())
+    );
+
+    if (!matchedService) {
+        if (desc.includes("coding") || desc.includes("web") || desc.includes("program")) matchedService = activeServices.find(s => s.id === "srv-2");
+        else if (desc.includes("presentasi") || desc.includes("ppt")) matchedService = activeServices.find(s => s.id === "srv-3");
+        else if (desc.includes("desain") || desc.includes("logo")) matchedService = activeServices.find(s => s.id === "srv-4");
+        else matchedService = activeServices.find(s => s.id === "srv-1");
+    }
+
+    if (matchedService) {
+        return `Rp ${matchedService.minPrice?.toLocaleString("id")} - Rp ${matchedService.maxPrice?.toLocaleString("id")}`;
+    }
+    return "Rp 25.000 - Rp 500.000+";
+  };
+
+  // Request Handoff directly (Hubungi Admin)
+  const handleForceHandoff = async () => {
+    if (!session) return;
+    try {
+      const response = await fetch(`/api/chats/${session.id}/contact-admin`, { method: "POST" });
+      const updated = await response.json();
+      setSession(updated);
+    } catch (e) {
+      const sysHandoff: ChatMessage = {
+        id: `sys-h-${Date.now()}`,
+        text: "Connected with an administrator. Please wait a second for human assistance.",
+        sender: "system",
+        timestamp: getCurrentTime()
+      };
+      setSession(prev => prev ? { ...prev, status: "waiting_admin", messages: [...prev.messages, sysHandoff] } : prev);
+    }
+  };
+
+  return (
+    <div className={`cloud-bg min-h-screen relative flex flex-col font-sans transition-all duration-300 ${landingTheme === "light" ? "landing-light text-[#0F172A]" : "landing-dark text-white"}`}>
+      
+      {/* ══════════ TOP BAR ══════════ */}
+      <nav className="nav-glass sticky top-0 w-full z-50 border-b border-white/40 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 md:px-16 py-3.5 flex justify-between items-center">
+          <div className="flex items-center gap-2 group cursor-pointer">
+            <span className="plane-icon text-2xl">✈️</span>
+            <span className="font-display font-extrabold text-xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              JokiTugas Sikobae
+            </span>
+          </div>
+          
+          {/* Desktop & Laptop Navigation (1024px+) */}
+          <div className="hidden lg:flex items-center gap-6">
+            <a href="#" className="text-primary font-semibold border-b-2 border-primary pb-0.5 text-sm">Beranda</a>
+            <a href="#services" className="text-on-surface-variant hover:text-primary transition text-sm">Jasa</a>
+            <a href="#testimonials" className="text-on-surface-variant hover:text-primary transition text-sm">Testimoni</a>
+            <a href="#contact" className="text-on-surface-variant hover:text-primary transition text-sm">Kontak</a>
+            
+            <button
+              onClick={toggleLandingTheme}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-350 text-xs font-semibold cursor-pointer ${
+                landingTheme === "light"
+                  ? "border-[#c1c7d3] hover:bg-slate-100/50 text-slate-800"
+                  : "border-slate-700 hover:bg-slate-800 text-white"
+              }`}
+            >
+              {landingTheme === "light" ? (
+                <>
+                  <span className="material-symbols-outlined text-[17px] text-amber-500 font-extrabold select-none">light_mode</span>
+                  <span className="text-[11px] font-bold">☀️ Light</span>
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-[17px] text-[#60a5fa] font-extrabold select-none">dark_mode</span>
+                  <span className="text-[11px] font-bold">🌙 Dark</span>
+                </>
+              )}
+            </button>
+
+            <a 
+              href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+              target="_blank" 
+              referrerPolicy="no-referrer"
+              className="bg-gradient-to-r from-primary to-secondary text-white px-5 py-2 rounded-full text-sm font-semibold shadow-md hover:shadow-xl transition hover:scale-105 btn-glow"
+            >
+              {siteSettings.heroButtonText}
+            </a>
+          </div>
+          
+          {/* Tablet & Mobile Navigation Header (Below 1024px) */}
+          <div className="flex lg:hidden items-center gap-2">
+            <button
+              onClick={toggleLandingTheme}
+              className={`flex items-center justify-center w-8 h-8 rounded-full border transition-all ${
+                landingTheme === "light"
+                  ? "border-[#c1c7d3] hover:bg-slate-100"
+                  : "border-slate-700 hover:bg-slate-800"
+              }`}
+            >
+              {landingTheme === "light" ? (
+                <span className="material-symbols-outlined text-amber-500 font-bold text-[18px]">light_mode</span>
+              ) : (
+                <span className="material-symbols-outlined text-[#60a5fa] font-bold text-[18px]">dark_mode</span>
+              )}
+            </button>
+
+            {/* Mobile Hamburger toggle */}
+            <button 
+              onClick={() => {
+                const sheet = document.getElementById("mobile-menu-sheet");
+                sheet?.classList.toggle("-translate-x-full");
+              }}
+              className="lg:hidden p-2 text-on-surface-variant hover:bg-slate-100 rounded-lg cursor-pointer"
+            >
+              <span className="material-symbols-outlined">menu</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu Slide Sheet */}
+        <div 
+          id="mobile-menu-sheet"
+          className="fixed inset-0 bg-white dark:bg-[#0F172A] z-60 transform -translate-x-full transition-transform duration-300 flex flex-col p-6 lg:hidden"
+        >
+          <div className="flex justify-between items-center mb-8">
+            <span className="font-display font-extrabold text-xl text-primary">Sikobae Menu</span>
+            <button 
+              onClick={() => {
+                document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full");
+              }}
+              className="p-2 text-on-surface-variant"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          
+          <div className="flex flex-col gap-6 font-semibold">
+            <a href="#" onClick={() => document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full")} className="text-lg py-2 border-b border-slate-100 dark:border-slate-800">Beranda</a>
+            <a href="#services" onClick={() => document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full")} className="text-lg py-2 border-b border-slate-100 dark:border-slate-800">Layanan</a>
+            <a href="#testimonials" onClick={() => document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full")} className="text-lg py-2 border-b border-slate-100 dark:border-slate-800">Testimoni</a>
+          </div>
+
+          <div className="mt-auto pb-10">
+            <a 
+              href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+              target="_blank"
+              referrerPolicy="no-referrer"
+              className="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg"
+            >
+              <span className="material-symbols-outlined">chat</span> {siteSettings.heroButtonText}
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      {/* ══════════ HERO SECTION ══════════ */}
+      <section className="max-w-6xl mx-auto px-4 md:px-16 pt-8 md:pt-20 pb-16">
+        <div className="grid lg:grid-cols-2 gap-10 items-center">
+          <div className="text-left animate-fade-in order-2 lg:order-1">
+            <div className="inline-flex items-center gap-2 bg-[#d0e4ff]/70 px-4 py-2 rounded-full text-xs md:text-sm border border-[#d0e4ff] mb-5">
+              <span>✨</span> Solusi Tugas Mahasiswa Terpercaya
+            </div>
+            
+            <h1 className="text-3xl md:text-5xl font-display font-extrabold leading-tight text-on-surface">
+              {siteSettings.heroTitle}
+            </h1>
+            
+            <p className="text-base md:text-lg text-on-surface-variant max-w-lg mt-4 leading-relaxed">
+              {siteSettings.heroSubtitle}
+            </p>
+            
+            <div className="flex flex-wrap gap-3 md:gap-4 mt-8">
+              <a 
+                href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+                target="_blank"
+                referrerPolicy="no-referrer"
+                className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-7 py-3.5 rounded-full text-sm font-semibold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition btn-glow group"
+              >
+                {siteSettings.heroButtonText}
+                <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition">arrow_forward</span>
+              </a>
+              <a href="#services" className="w-full sm:w-auto glass-panel px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-surface-variant transition text-on-surface flex justify-center items-center">
+                Lihat Jasa
+              </a>
+            </div>
+            
+            <div className="flex items-center gap-6 md:gap-8 pt-6 mt-8 border-t border-[#c1c7d3]/40 max-w-xs justify-between lg:justify-start">
+              <div>
+                <p className="text-2xl md:text-3xl font-display font-extrabold text-primary">5,000+</p>
+                <p className="text-[10px] md:text-sm text-on-surface-variant uppercase tracking-wider font-bold">Selesai</p>
+              </div>
+              <div>
+                <p className="text-2xl md:text-3xl font-display font-extrabold text-primary">4.9<span className="text-sm md:text-base font-normal">/5</span></p>
+                <p className="text-[10px] md:text-sm text-on-surface-variant uppercase tracking-wider font-bold">Rating</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="relative h-[280px] sm:h-[350px] md:h-[420px] flex justify-center items-center order-1 lg:order-2">
+            <img 
+              src="https://lh3.googleusercontent.com/aida/AP1WRLuy6q-sq35-2yFGGDGfarGtqCz6jTz66TWL1rHxCth7k0oHoiueudsav7LgmfuJskJDn6BxrxCjqNypa4U8rYD86dJ4KhRD4YH7ZhC4ip3LP-pMU--tLmkYOvgXBRTkSmWHsittAuCmfXp3mLoVC2TiqK1tIacvXLW_Bi9zUsZO6L6yh9ph-52LNs_blbFoC-Yja_7_sNwma2npcPzqUUOkGCWjgBGZ-Ztn9QFel5_LauByo6stW8yEvw"
+              alt="Hero illustration of a smart academic student working seamlessly" 
+              className="w-full h-full object-contain drop-shadow-2xl z-10 animate-float"
+              referrerPolicy="no-referrer"
+            />
+            
+            <div className="absolute top-2 md:top-6 left-0 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 animate-float z-20 shadow-lg scale-90 md:scale-100">
+              <div className="bg-[#d0e4ff] p-1 md:p-1.5 rounded-full"><span className="material-symbols-outlined text-primary text-[12px] md:text-sm">menu_book</span></div>
+              <span className="text-[10px] md:text-sm font-semibold text-on-surface">📚 Makalah</span>
+            </div>
+            
+            <div className="absolute bottom-6 md:bottom-12 left-2 md:left-4 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 animate-float-delay z-20 shadow-lg scale-90 md:scale-100">
+              <div className="bg-[#d4e3ff] p-1 md:p-1.5 rounded-full"><span className="material-symbols-outlined text-primary text-[12px] md:text-sm">code</span></div>
+              <span className="text-[10px] md:text-sm font-semibold text-on-surface">💻 Coding</span>
+            </div>
+            
+            <div className="absolute top-1/3 right-0 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 animate-float-slow z-20 shadow-lg scale-90 md:scale-100">
+              <div className="bg-[#ffdea4] p-1 md:p-1.5 rounded-full"><span className="material-symbols-outlined text-[#7b5800] text-[12px] md:text-sm">monitoring</span></div>
+              <span className="text-[10px] md:text-sm font-semibold text-on-surface">📊 Presentasi</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════ SERVICES CATALOG ══════════ */}
+      <section id="services" className="max-w-6xl mx-auto px-4 md:px-16 py-12 md:py-16">
+        <div className="text-center mb-10 md:mb-12">
+          <h2 className="text-2xl md:text-3xl font-display font-extrabold text-on-surface">{siteSettings.servicesTitle}</h2>
+          <p className="text-on-surface-variant mt-2 max-w-sm md:max-w-md mx-auto text-xs md:text-sm">{siteSettings.servicesSubtitle}</p>
+        </div>
+        
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+          {activeServices.map((service, index) => {
+            const bgs = [
+              "bg-[#d0e4ff] text-primary", 
+              "bg-[#d4e3ff] text-primary", 
+              "bg-[#ffdea4] text-[#7b5800]", 
+              "bg-[#e6e8ef] text-on-surface"
+            ];
+            const bgClass = bgs[index % bgs.length];
+            
+            return (
+              <div key={service.id} className="glass-panel rounded-3xl p-6 flex flex-col card-hover group">
+                <div className={`${bgClass} w-12 h-12 rounded-full flex items-center justify-center mb-5 group-hover:scale-110 transition duration-300`}>
+                  <span className="material-symbols-outlined text-2xl">{service.icon}</span>
+                </div>
+                <h3 className="text-xl font-display font-bold text-on-surface mb-1">{service.title}</h3>
+                <div className="flex items-center gap-1.5 mb-3 text-emerald-600 font-bold bg-emerald-50 self-start px-2.5 py-1 rounded-lg border border-emerald-100">
+                  <span className="material-symbols-outlined text-[15px]">payments</span>
+                  <span className="text-[11px] uppercase tracking-wider">Mulai From</span>
+                  <span className="text-[11px]">Rp {service.minPrice?.toLocaleString("id")}</span>
+                </div>
+                {service.description && (
+                  <p className="text-xs text-on-surface-variant mb-4 leading-relaxed line-clamp-3">
+                    {service.description}
+                  </p>
+                )}
+                {service.features && service.features.length > 0 && (
+                  <ul className="space-y-2 flex-1 mb-6 text-on-surface-variant text-xs">
+                    {service.features.map((feat, idx) => (
+                      <li key={idx} className="flex gap-2 items-center">
+                        <span className="material-symbols-outlined text-primary text-sm shrink-0">check_circle</span>
+                        <span className="truncate">{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex flex-col gap-2 mt-auto">
+                  <a 
+                    href={service.whatsappLink} 
+                    target="_blank"
+                    referrerPolicy="no-referrer"
+                    className="w-full py-2 bg-primary/10 hover:bg-primary/25 text-primary rounded-full text-xs font-bold flex justify-center items-center gap-1.5 transition"
+                  >
+                    <span className="material-symbols-outlined text-xs">chat</span> Pesan via WA
+                  </a>
+                  <button 
+                    onClick={() => handleKonsultasiDulu(service.title)}
+                    className="w-full py-2 bg-gradient-to-r from-primary/10 to-secondary/10 hover:from-primary/25 hover:to-secondary/25 text-primary rounded-full text-xs font-bold flex justify-center items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-xs">smart_toy</span> Konsultasi Dulu
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+          {activeServices.length === 0 && (
+            <div className="col-span-full py-12 text-center text-on-surface-variant text-sm font-medium">
+              Sedang memuat katalog layanan akademik...
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ══════════ WHY US ══════════ */}
+      <section className="max-w-6xl mx-auto px-4 md:px-16 py-8">
+        <div className="bg-white/50 backdrop-blur rounded-[2rem] border border-white/40 p-6 md:p-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6 text-center">
+            <div className="space-y-2">
+              <div className="bg-primary/10 w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+                <span className="material-symbols-outlined font-normal">bolt</span>
+              </div>
+              <h4 className="font-display font-bold text-sm text-on-surface">Pengerjaan Super Cepat</h4>
+              <p className="text-[11px] md:text-xs text-on-surface-variant">Selesai tepat waktu sesuai batas deadline Anda.</p>
+            </div>
+            
+            <div className="space-y-2">
+              <div className="bg-primary/10 w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+                <span className="material-symbols-outlined">lock</span>
+              </div>
+              <h4 className="font-display font-bold text-sm text-on-surface">100% Kerahasiaan Aman</h4>
+              <p className="text-[11px] md:text-xs text-on-surface-variant">Data pribadi, universitas, & nama klien dijamin rahasia.</p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="bg-primary/10 w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+                <span className="material-symbols-outlined">verified</span>
+              </div>
+              <h4 className="font-display font-bold text-sm text-on-surface">Kualitas Terbaik (Anti Plagiasi)</h4>
+              <p className="text-[11px] md:text-xs text-on-surface-variant">Dikerjakan oleh tim ahli spesialis standar tingkat universitas.</p>
+            </div>
+
+            <div className="space-y-2">
+              <div className="bg-primary/10 w-11 h-11 rounded-full flex items-center justify-center mx-auto mb-2 text-primary">
+                <span className="material-symbols-outlined">sync</span>
+              </div>
+              <h4 className="font-display font-bold text-sm text-on-surface">Garansi Revisi Gratis</h4>
+              <p className="text-[11px] md:text-xs text-on-surface-variant">Kami selalu memberikan garansi revisi gratis sampai tugas tuntas.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════ AI SIKOBAE CONSULTATION SECTION ══════════ */}
+      <section className="max-w-6xl mx-auto px-4 md:px-16 py-12 md:py-16">
+        <div className="glass-panel rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-12 flex flex-col lg:flex-row gap-8 md:gap-10 items-center">
+          <div className="lg:w-1/2 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-xs md:text-sm mb-4 font-semibold">
+              <span className="material-symbols-outlined text-sm">smart_toy</span> AI Sikobae
+            </div>
+            <h2 className="text-2xl md:text-3xl font-display font-extrabold text-on-surface mb-4">Tanya Dulu, Pesan Kemudian.</h2>
+            <p className="text-sm md:text-lg text-on-surface-variant leading-relaxed mb-6">
+              Konsultasikan tingkat kerumitan tugas Anda secara gratis dengan AI Virtual kami. Jika tugas dinilai sangat kompleks, AI kami akan langsung menyambungkannya ke response center Admin manusia!
+            </p>
+            <button 
+              onClick={() => setChatOpen(true)}
+              className="w-full sm:w-auto border border-[#c1c7d3] bg-white text-on-surface px-6 py-3 rounded-full text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#e1e2e9] transition group cursor-pointer"
+            >
+              Coba Chat Sekarang
+              <span className="material-symbols-outlined text-sm group-hover:translate-x-1 transition">arrow_outward</span>
+            </button>
+          </div>
+
+          <div className="lg:w-1/2 w-full max-w-lg mx-auto">
+            <div className="bg-white rounded-2xl shadow-xl border border-outline-variant/30 overflow-hidden flex flex-col h-[280px] md:h-72">
+              <div className="bg-[#f2f3fb] p-3 flex items-center gap-3 border-b border-outline-variant/30">
+                <div className="w-8 h-8 bg-[#60a5fa] rounded-full flex items-center justify-center">
+                  <span className="material-symbols-outlined text-white text-sm">smart_toy</span>
+                </div>
+                <div>
+                  <p className="text-[13px] md:text-sm font-semibold text-on-surface">Asisten Sikobae (E-Chat Center)</p>
+                  <p className="text-[10px] md:text-xs flex items-center gap-1 text-green-600 font-medium">
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block animate-pulse"></span> Online
+                  </p>
+                </div>
+              </div>
+
+              {/* Chat list inside preview section */}
+              <div className="flex-1 p-4 overflow-y-auto flex flex-col gap-3 bg-[#f8f9ff]/50 text-xs md:text-sm custom-scrollbar">
+                {sectionMessages.map((m, i) => (
+                  <div key={m.id || i} className={`flex gap-2 ${m.sender === "user" ? "justify-end" : "justify-start"}`}>
+                    {m.sender !== "user" && m.sender !== "system" && (
+                      <div className="w-7 h-7 bg-[#60a5fa] rounded-full flex items-center justify-center flex-shrink-0">
+                        <span className="material-symbols-outlined text-white text-xs">smart_toy</span>
+                      </div>
+                    )}
+                    
+                    <div className={`${
+                      m.sender === "user" 
+                        ? "bg-primary text-white rounded-br-sm rounded-2xl p-2.5 max-w-[75%] shadow" 
+                        : m.sender === "system"
+                        ? "bg-amber-100 text-[#7b5800] border border-amber-200 rounded-xl px-4 py-2 text-xs italic w-full text-center"
+                        : "bg-[#f2f3fb] text-on-surface rounded-bl-sm rounded-2xl p-2.5 max-w-[75%] shadow-sm"
+                    }`}>
+                      {m.text}
+                    </div>
+                  </div>
+                ))}
+
+                {sectionTyping && (
+                  <div className="flex gap-2 justify-start">
+                    <div className="w-7 h-7 bg-[#60a5fa] rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="material-symbols-outlined text-white text-xs">smart_toy</span>
+                    </div>
+                    <div className="bg-[#f2f3fb] text-on-surface-variant italic rounded-xl p-2.5 text-xs">
+                      ⋯ asisten sedang mengetik...
+                    </div>
+                  </div>
+                )}
+                <div ref={sectionEndRef} />
+              </div>
+
+              <div className="p-3 bg-white border-t border-outline-variant/25 flex gap-2">
+                <input 
+                  value={sectionInput}
+                  onChange={(e) => setSectionInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSendSectionMsg()}
+                  className="flex-1 border border-outline-variant/50 rounded-full px-4 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white text-on-surface" 
+                  placeholder="Ketik pesan..." 
+                />
+                <button 
+                  onClick={handleSendSectionMsg}
+                  className="bg-primary text-white w-9 h-9 rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition shrink-0 cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-sm">send</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════ TESTIMONIALS SECTION ══════════ */}
+      <section id="testimonials" className="max-w-6xl mx-auto px-4 md:px-16 py-8">
+        <div className="text-center mb-10">
+          <h2 className="text-3xl font-display font-extrabold text-on-surface">{siteSettings.testimonialsTitle}</h2>
+          <p className="text-on-surface-variant mt-1 text-sm">{siteSettings.testimonialsSubtitle}</p>
+        </div>
+
+        <div className="flex overflow-x-auto gap-6 pb-4 hide-scrollbar snap-x">
+          {approvedTestimonials.map((t) => (
+            <div 
+              key={t.id} 
+              className="min-w-[300px] md:min-w-[360px] max-w-[380px] glass-panel p-6 rounded-2xl snap-start hover:-translate-y-2 transition-transform duration-300 cursor-pointer flex-shrink-0 flex flex-col justify-between"
+            >
+              <div>
+                <div className="text-amber-500 text-lg">
+                  {"★".repeat(t.score)}{"☆".repeat(5 - t.score)}
+                </div>
+                <p className="italic my-4 text-sm text-on-surface-variant leading-relaxed">
+                  "{t.review}"
+                </p>
+              </div>
+
+              <div className="flex items-center gap-3 border-t border-slate-100 pt-3 mt-auto">
+                {t.avatarUrl ? (
+                  <img 
+                    src={t.avatarUrl} 
+                    alt={t.name}
+                    className="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-100"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-[#d0e4ff] flex items-center justify-center font-bold text-sm text-[#2b6193]">
+                    {t.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div>
+                  <p className="text-sm font-semibold text-on-surface">{t.name}</p>
+                  <p className="text-xs text-on-surface-variant">{t.role}</p>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-8 flex justify-center">
+          <button
+            onClick={() => {
+              setSubmitSuccess(false);
+              setSubmitError("");
+              setShowTestimonialForm(true);
+            }}
+            className="flex items-center gap-2 px-6 py-3 bg-white hover:bg-slate-50 text-primary border border-primary/25 rounded-full font-bold text-sm shadow-sm hover:shadow active:scale-95 transition cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-lg">rate_review</span>
+            Tulis & Publis Testimoni Anda
+          </button>
+        </div>
+      </section>
+
+      {/* ══════════ CTA + CONTACT ══════════ */}
+      <section id="contact" className="max-w-6xl mx-auto px-4 md:px-16 py-16 z-10">
+        <div className="bg-gradient-to-br from-primary to-secondary rounded-[3rem] p-10 md:p-16 text-center relative overflow-hidden shadow-2xl mb-12 group">
+          <div className="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-120 transition duration-700"></div>
+          <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-120 transition duration-700"></div>
+          
+          <h2 className="text-3xl md:text-5xl font-display font-extrabold text-white mb-4 relative z-10">
+            {siteSettings.ctaTitle}
+          </h2>
+          <p className="text-white/95 max-w-xl mx-auto mb-8 relative z-10 text-sm md:text-base leading-relaxed">
+            {siteSettings.ctaDescription}
+          </p>
+          <a 
+            href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+            target="_blank"
+            referrerPolicy="no-referrer"
+            className="inline-flex bg-white text-primary px-8 py-3.5 rounded-full text-sm font-bold shadow-lg items-center gap-2 hover:scale-105 transition duration-300 btn-glow relative z-10 cursor-pointer"
+          >
+            <span className="material-symbols-outlined">chat</span> {siteSettings.ctaButtonText}
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto">
+          <a href="https://wa.me/6281234567890" target="_blank" referrerPolicy="no-referrer" className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group">
+            <div className="w-11 h-11 rounded-full bg-green-100 text-green-600 flex items-center justify-center group-hover:scale-110 transition">
+              <span className="material-symbols-outlined">chat</span>
+            </div>
+            <div>
+              <p className="font-semibold text-on-surface">WhatsApp CS</p>
+              <p className="text-sm text-on-surface-variant">0812-3456-7890</p>
+            </div>
+          </a>
+          
+          <a href="#" className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group">
+            <div className="w-11 h-11 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center group-hover:scale-110 transition">
+              <span className="material-symbols-outlined">photo_camera</span>
+            </div>
+            <div>
+              <p className="font-semibold text-on-surface">Instagram</p>
+              <p className="text-sm text-on-surface-variant">@jokitugas.sikobae</p>
+            </div>
+          </a>
+
+          <a href="mailto:halo@sikobae.com" className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group">
+            <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition">
+              <span className="material-symbols-outlined">mail</span>
+            </div>
+            <div>
+              <p className="font-semibold text-on-surface">E-Mail</p>
+              <p className="text-sm text-on-surface-variant">halo@sikobae.com</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      {/* ══════════ FOOTER ══════════ */}
+      <footer className="bg-[#f2f3fb] border-t border-[#c1c7d3]/40 py-12 mt-auto">
+        <div className="max-w-6xl mx-auto px-4 md:px-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-on-surface">
+          <div>
+            <div className="flex items-center gap-2 text-primary font-extrabold text-lg mb-2">
+              <span className="text-xl">✈️</span> JokiTugas Sikobae
+            </div>
+            <p className="text-sm text-on-surface-variant">Solusi akademik terpercaya untuk kesuksesan belajar mahasiswa.</p>
+            <p className="text-xs text-on-surface-variant mt-4">© 2026 JokiTugas Sikobae. All rights reserved.</p>
+          </div>
+          <div>
+            <h4 className="font-semibold text-sm mb-3">Navigasi</h4>
+            <ul className="space-y-2 text-sm text-on-surface-variant">
+              <li><a href="#" className="hover:text-primary transition">Beranda</a></li>
+              <li><a href="#services" className="hover:text-primary transition">Jenis Jasa Anda</a></li>
+              <li><a href="#testimonials" className="hover:text-primary transition">Testimoni Klien</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="font-semibold text-sm mb-3">Legal & Disclaimer</h4>
+            <ul className="space-y-2 text-sm text-on-surface-variant">
+              <li><a href="#" className="hover:text-primary transition">Kebijakan Privasi</a></li>
+              <li><a href="#" className="hover:text-primary transition">Syarat & Ketentuan</a></li>
+              <li><span className="text-[10px] opacity-40 select-none">v1.2.4 Production Stable</span></li>
+            </ul>
+          </div>
+        </div>
+      </footer>
+
+      {/* ══════════ FLOATING ACTIVE CHAT BOX (FAB CLIENT) ══════════ */}
+      <div className={`fixed z-[100] transition-all duration-500 ease-in-out bottom-4 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end`}>
+        
+        {/* Proactive Welcome Bubble */}
+        {showWelcomeBubble && !chatOpen && !session && (
+          <div className="absolute bottom-[4.5rem] right-0 mb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="relative bg-white/95 backdrop-blur-md border border-slate-200/50 px-5 py-4 rounded-[1.5rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.15)] max-w-[240px] group border-b-[3px] border-b-primary/40">
+              <button 
+                onClick={(e) => { e.stopPropagation(); setShowWelcomeBubble(false); }}
+                className="absolute -top-2 -right-2 w-6 h-6 bg-slate-100/80 backdrop-blur-sm text-slate-500 rounded-full flex items-center justify-center text-[10px] hover:bg-slate-200 transition opacity-0 group-hover:opacity-100 shadow-sm"
+              >
+                <span className="material-symbols-outlined text-xs">close</span>
+              </button>
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="material-symbols-outlined text-primary text-base">smart_toy</span>
+                </div>
+                <p className="text-[13px] font-semibold text-slate-800 leading-[1.4]">
+                  Halo Kak! 👋 Ada yang bisa saya bantu terkait tugasnya?
+                </p>
+              </div>
+              {/* Arrow */}
+              <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-r border-b border-slate-200 rotate-45"></div>
+            </div>
+          </div>
+        )}
+
+        {chatOpen && (
+          <div className={`mb-4 overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] transition-all duration-500 origin-bottom-right flex flex-col backdrop-blur-2xl bg-white/90 border border-white/50 rounded-[2.5rem] 
+            ${isMobile 
+              ? "w-[90vw] h-[70vh] max-h-[80vh]" 
+              : "w-[400px] h-[650px] max-h-[85vh]"
+            }
+          `}>
+            {!clientName ? (
+              <>
+                {/* Header Registrasi */}
+                <div className="bg-gradient-to-r from-primary to-secondary px-6 pt-7 pb-6 text-white shrink-0 relative">
+                  <div className="flex justify-between items-start mb-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shadow-lg border border-white/20">
+                        <span className="material-symbols-outlined text-2xl">how_to_reg</span>
+                      </div>
+                      <div>
+                        <h4 className="font-display font-extrabold text-base leading-tight">Registrasi Konseling</h4>
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.4)]"></span>
+                          <span className="text-[11px] font-bold text-white/80 tracking-wide uppercase">AI Sikobae Online</span>
+                        </div>
+                      </div>
+                    </div>
+                    <button 
+                      onClick={() => setChatOpen(false)}
+                      className="hover:bg-white/20 rounded-full p-2 transition cursor-pointer flex items-center justify-center"
+                    >
+                      <span className="material-symbols-outlined text-lg">close</span>
+                    </button>
+                  </div>
+                  <div className="bg-white/10 h-px w-full mt-2"></div>
+                </div>
+
+                {/* Body Registrasi Form */}
+                <div className="flex-1 p-5 bg-slate-50 flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                  <form onSubmit={handleIdentitySubmit} className="flex flex-col gap-4 text-left">
+                    <div className="text-center mb-1 select-none">
+                      <div className="w-12 h-12 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-2 text-primary">
+                        <span className="material-symbols-outlined text-xl animate-pulse">person_add</span>
+                      </div>
+                      <h4 className="font-display font-extrabold text-[13px] text-slate-800">Silakan Isi Nama Asli Anda</h4>
+                      <p className="text-[10px] text-slate-500 mt-1 leading-normal">
+                        Mohon lengkapi nama asli & kontak aktif Anda sebelum memulai konsultasi tugas di Sikobae.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Nama Lengkap Asli</label>
+                      <div className="relative">
+                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">person</span>
+                        <input 
+                          type="text"
+                          required
+                          value={userNameInput}
+                          onChange={(e) => setUserNameInput(e.target.value)}
+                          placeholder="Contoh: Siti Rahma"
+                          className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-9 pr-3 focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs text-slate-800 outline-none placeholder:text-slate-400"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Kontak Aktif (WA / Email)</label>
+                      <div className="relative">
+                        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">mail</span>
+                        <input 
+                          type="text"
+                          required
+                          value={userEmailInput}
+                          onChange={(e) => setUserEmailInput(e.target.value)}
+                          placeholder="Contoh: 081234567890 / siti@gmail.com"
+                          className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-9 pr-3 focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs text-slate-800 outline-none placeholder:text-slate-400"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Pilih Mode Chat Utama</label>
+                      <div className="grid grid-cols-2 gap-2 mt-0.5 select-none text-[10px]">
+                        <button
+                          type="button"
+                          onClick={() => setPreRegisterMode("ai_mode")}
+                          className={`p-2 rounded-xl border text-[11px] font-bold tracking-tight transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                            preRegisterMode === "ai_mode"
+                              ? "bg-primary/5 border-primary text-primary"
+                              : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-base">smart_toy</span>
+                          Robot AI
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreRegisterMode("waiting_admin")}
+                          className={`p-2 rounded-xl border text-[11px] font-bold tracking-tight transition flex flex-col items-center justify-center gap-1 cursor-pointer ${
+                            preRegisterMode === "waiting_admin"
+                              ? "bg-secondary/5 border-secondary text-secondary"
+                              : "bg-white border-slate-200 text-slate-500 hover:bg-slate-50"
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-base">support_agent</span>
+                          Manual Admin
+                        </button>
+                      </div>
+                    </div>
+
+                    <button 
+                      type="submit"
+                      className="w-full py-2.5 bg-gradient-to-r from-primary to-secondary rounded-xl text-white font-extrabold text-xs shadow hover:opacity-95 transition cursor-pointer text-center mt-2 flex items-center justify-center gap-1"
+                    >
+                      <span className="material-symbols-outlined text-sm">chat</span>
+                      Mulai Konsultasi
+                    </button>
+                  </form>
+
+                  <div className="text-center pt-2 select-none">
+                    <p className="text-[9px] text-slate-400 flex items-center justify-center gap-1">
+                      <span className="material-symbols-outlined text-[11px] text-green-600">shield</span>
+                      Identitas dijamin aman & dienkripsi.
+                    </p>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Header with Mode Toggle */}
+                <div className="bg-gradient-to-r from-primary to-secondary px-7 pt-7 pb-5 text-white shrink-0">
+                  <div className="flex justify-between items-start">
+                    <div className="flex items-center gap-4 text-left">
+                      <div className="relative">
+                        <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md border border-white/20 shadow-lg">
+                          <span className="material-symbols-outlined text-2xl">
+                            {(!session || session.status === "ai_mode") ? "smart_toy" : "support_agent"}
+                          </span>
+                        </div>
+                        <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-primary rounded-full shadow-lg"></span>
+                      </div>
+                      <div>
+                        <h4 className="font-display font-extrabold text-base leading-tight">AI Sikobae</h4>
+                        <div className="flex items-center gap-1.5 mt-1.5">
+                          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-[0_0_8px_rgba(74,222,128,0.4)]"></span>
+                          <span className="text-[11px] font-bold text-white/80 tracking-wide uppercase">Online Support</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                       <button 
+                        onClick={() => setChatOpen(false)}
+                        className="p-2 hover:bg-white/20 rounded-full transition"
+                        title="Minimize"
+                      >
+                        <span className="material-symbols-outlined text-lg">expand_more</span>
+                      </button>
+                      <button 
+                        onClick={() => setChatOpen(false)}
+                        className="p-2 hover:bg-white/20 rounded-full transition"
+                        title="Close"
+                      >
+                        <span className="material-symbols-outlined text-lg">close</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                  <div className="flex bg-black/15 rounded-xl p-0.5 mt-1 select-none">
+                    <button
+                      onClick={async () => {
+                        if (!session) return;
+                        try {
+                          const res = await fetch(`/api/chats/${session.id}/release`, { method: "POST" });
+                          const updated = await res.json();
+                          setSession(updated);
+                        } catch(e) {}
+                      }}
+                      className={`flex-1 py-1 px-1.5 rounded-lg text-[10px] font-bold text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                        (!session || session.status === "ai_mode") 
+                          ? "bg-white text-primary shadow-xs" 
+                          : "text-white/80 hover:text-white"
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[11px]">smart_toy</span>
+                      Robot AI
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (!session) return;
+                        try {
+                          const res = await fetch(`/api/chats/${session.id}/contact-admin`, { method: "POST" });
+                          const updated = await res.json();
+                          setSession(updated);
+                        } catch(e) {}
+                      }}
+                      className={`flex-1 py-1 px-1.5 rounded-lg text-[10px] font-bold text-center transition-all cursor-pointer flex items-center justify-center gap-1 ${
+                        (session && session.status !== "ai_mode") 
+                          ? "bg-white text-[#d97706] shadow-xs" 
+                          : "text-white/80 hover:text-white"
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[11px]">support_agent</span>
+                      Manual Admin
+                    </button>
+                  </div>
+
+                {/* Sub-header for admin availability */}
+                <div className="bg-slate-50 border-b border-slate-100 px-4 py-1.5 flex gap-3 text-[10px] text-slate-500 font-bold overflow-x-auto justify-between shrink-0 select-none">
+                  <span className="flex items-center gap-1 shrink-0">🟢 Admin Budi</span>
+                  <span className="flex items-center gap-1 shrink-0">🟢 Admin Farel</span>
+                  <span className="flex items-center gap-1 shrink-0">🔴 Admin Rina</span>
+                </div>
+
+                {/* Chat Messages */}
+                <div className="flex-1 p-4 overflow-y-auto bg-white/90 flex flex-col gap-3 text-xs custom-scrollbar">
+                  
+                  {/* Fallback intro */}
+                  {!session && (
+                    <div className="bg-[#f2f3fb] p-3 rounded-2xl text-slate-700 self-start max-w-[85%] shadow-sm leading-relaxed">
+                      Halo! 👋 Ada yang bisa dibantu terkait asisten tugas kami hari ini? Silakan ajukan kriteria tugas Anda.
+                    </div>
+                  )}
+
+                  {session?.messages.map((m) => (
+                    <div key={m.id} className={`flex gap-3 ${m.sender === "user" ? "justify-end" : "justify-start"}`}>
+                      {m.sender !== "user" && m.sender !== "system" && (
+                        <div className="w-8 h-8 bg-gradient-to-br from-primary to-secondary rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 shadow-sm">
+                          <span className="material-symbols-outlined text-white text-base">
+                            {m.sender === "admin" ? "support_agent" : "smart_toy"}
+                          </span>
+                        </div>
+                      )}
+
+                      {m.sender === "system" ? (
+                        <div className="bg-amber-50/50 text-amber-800/80 border border-amber-100 rounded-2xl px-5 py-3 text-[11px] italic w-[90%] mx-auto text-center font-medium leading-relaxed">
+                          {m.text}
+                        </div>
+                      ) : (
+                        <div className={`relative px-4 py-3 rounded-[1.3rem] text-[13px] leading-relaxed shadow-sm group transition-all duration-300 ${
+                          m.sender === "user" 
+                            ? "bg-primary text-white rounded-tr-none shadow-primary/10 max-w-[85%]" 
+                            : "bg-white text-slate-700 rounded-tl-none border border-slate-100 max-w-[85%] shadow-slate-200/40"
+                        }`}>
+                          {m.text}
+                          <div className={`text-[9px] mt-1.5 opacity-60 font-medium ${m.sender === "user" ? "text-right" : "text-left"}`}>
+                             {m.timestamp || "Just now"}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  {showConsultationSummary && (
+                    <div className="bg-white border-2 border-primary/20 rounded-2xl p-4 shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-500 my-2">
+                      <div className="flex items-center gap-2 mb-3 text-primary">
+                        <span className="material-symbols-outlined font-bold">assignment_turned_in</span>
+                        <h4 className="font-extrabold text-[13px] uppercase tracking-wider">Hasil Analisis Tugas</h4>
+                      </div>
+                      
+                      <div className="space-y-3 mb-5">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                            <p className="text-[9px] uppercase font-bold text-slate-400 mb-0.5">Tipe Tugas</p>
+                            <p className="text-[11px] font-extrabold text-slate-800 truncate">{consultationData.subject || "Akademik Umum"}</p>
+                          </div>
+                          <div className="bg-slate-50 p-2 rounded-xl border border-slate-100">
+                            <p className="text-[9px] uppercase font-bold text-slate-400 mb-0.5">Prioritas</p>
+                            <p className="text-[11px] font-extrabold text-amber-600">
+                              {consultationData.deadline.toLowerCase().includes("besok") ? "⚡ HIGH" : "🟢 NORMAL"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="bg-emerald-50/50 p-3 rounded-xl border border-emerald-100/50">
+                          <p className="text-[9px] uppercase font-bold text-emerald-600 mb-1 flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[12px]">payments</span> Estimasi Harga
+                          </p>
+                          <p className="text-[13px] font-extrabold text-emerald-700">{getPriceEstimate()}</p>
+                          <p className="text-[8px] text-emerald-600/70 mt-0.5">*Estimasi final ditentukan Admin setelah cek file.</p>
+                        </div>
+
+                        <div className="bg-blue-50/50 p-3 rounded-xl border border-blue-100/50">
+                          <p className="text-[9px] uppercase font-bold text-blue-600 mb-1 flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[12px]">schedule</span> Estimasi Selesai
+                          </p>
+                          <p className="text-[11px] font-extrabold text-blue-700">
+                            {consultationData.deadline.toLowerCase().includes("besok") ? "12 - 18 Jam" : "3 - 5 Hari Kerja"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button 
+                        onClick={async () => {
+                          const resume = `RINGKASAN TIKET KONSULTASI\n- Deskripsi: ${consultationData.taskDescription}\n- Deadline: ${consultationData.deadline}\n- Subjek: ${consultationData.subject}\n- Kesulitan: ${consultationData.difficulty}\n- Catatan: ${consultationData.requirements}`;
+                          
+                          if (!session) return;
+                          
+                          try {
+                            await fetch(`/api/chats/${session.id}/messages`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ text: resume, sender: "system" })
+                            });
+                            await handleForceHandoff();
+                            setShowConsultationSummary(false);
+                            setConsultationStep(5);
+                          } catch(e) {}
+                        }}
+                        className="w-full py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-xl text-xs font-extrabold shadow-md hover:shadow-lg transition-all hover:scale-[1.02] active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-sm">support_agent</span>
+                        💬 Hubungi Admin
+                      </button>
+                    </div>
+                  )}
+
+                  {isTyping && (
+                    <div className="flex gap-2 justify-start">
+                      <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                        <span className="material-symbols-outlined text-white text-xs">smart_toy</span>
+                      </div>
+                      <div className="bg-[#f2f3fb] text-on-surface-variant italic rounded-xl p-2.5 text-[10px]">
+                        ⋯ asisten sedang memformulasikan balasan...
+                      </div>
+                    </div>
+                  )}
+
+                  {session?.isAdminTyping && (
+                    <div className="flex gap-2 justify-start animate-fade-in">
+                      <div className="w-6 h-6 bg-[#d4e3ff] text-primary rounded-full flex items-center justify-center flex-shrink-0">
+                        <span className="material-symbols-outlined text-xs">support_agent</span>
+                      </div>
+                      <div className="bg-[#f0f4ff] text-primary/90 italic rounded-xl p-2.5 text-[10px] animate-pulse">
+                        ⋯ Admin is typing...
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Dynamic Handoff/Quick Actions Box inside floating chat (Tahap 1 & Tahap 2) */}
+                  {session && session.status === "ai_mode" && (
+                    <div className="p-3 bg-slate-50/70 border border-slate-100 rounded-2xl mt-2 flex flex-col gap-2 select-none">
+                      <p className="font-semibold text-[10px] tracking-wide text-slate-400 uppercase text-center">Pilih Topik Konsultasi</p>
+                      <div className="grid grid-cols-2 gap-1.5">
+                         <button 
+                          onClick={() => handleSendFABMsg("Berapa estimasi harga pembuatan makalah?")}
+                          className="quick-btn text-center text-[10px] font-semibold border border-slate-200/50 rounded-xl px-2 py-1.5 hover:bg-slate-100 bg-white cursor-pointer select-none truncate text-slate-700"
+                        >
+                          Harga Jasa
+                        </button>
+                         <button 
+                          onClick={() => handleSendFABMsg("Bagaimana cara order tugas di Sikobae?")}
+                          className="quick-btn text-center text-[10px] font-semibold border border-slate-200/50 rounded-xl px-2 py-1.5 hover:bg-slate-100 bg-white cursor-pointer select-none truncate text-slate-700"
+                        >
+                          Cara Order
+                        </button>
+                         <button 
+                          onClick={() => handleSendFABMsg("Apa saja layanan utama yang ditawarkan Sikobae?")}
+                          className="quick-btn text-center text-[10px] font-semibold border border-slate-200/50 rounded-xl px-2 py-1.5 hover:bg-slate-100 bg-white cursor-pointer select-none truncate text-slate-700"
+                        >
+                          Layanan
+                        </button>
+                        <button 
+                          onClick={handleForceHandoff}
+                          className="quick-btn text-center text-[10px] font-bold border border-red-200/40 text-red-600 rounded-xl px-2 py-1.5 bg-red-50/60 hover:bg-red-50 cursor-pointer select-none truncate"
+                        >
+                          💬 Hubungi Admin
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {session?.status === "waiting_admin" && (
+                    <div className="p-3 bg-amber-50/80 rounded-xl border border-amber-200 mt-2 text-center select-none animate-pulse">
+                      <p className="font-extrabold text-[11px] text-[#7b5800] mb-1">Menghubungi Admin</p>
+                      <p className="text-[10px] text-slate-600 leading-relaxed font-semibold">
+                        Status: <span className="text-amber-800">Mohon Tunggu...</span>
+                      </p>
+                      <p className="text-[10px] text-slate-500 mt-1.5 leading-snug font-medium">
+                        Sedang menghubungkan Anda ke Admin CS Sikobae secara manual. Silakan tunggu balasan di sini, atau klik tombol WA di bawah untuk pesan respons instan!
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Quick replies */}
+                  {showQuickReplies && !session && (
+                    <div className="flex flex-col gap-2 mt-4">
+                      <button 
+                        onClick={() => handleSendFABMsg("Berapa estimasi harga pembuatan makalah?")}
+                        className="quick-btn text-left text-[11px] border border-slate-200 rounded-xl px-3 py-2 hover:bg-[#f2f3fb] transition hover:translate-x-1 bg-white cursor-pointer"
+                      >
+                        💰 Berapa harga pembuatan makalah?
+                      </button>
+                      <button 
+                        onClick={() => handleSendFABMsg("Apakah kerahasiaan identitas dan data tugas dijamin?")}
+                        className="quick-btn text-left text-[11px] border border-slate-200 rounded-xl px-3 py-2 hover:bg-[#f2f3fb] transition hover:translate-x-1 bg-white cursor-pointer"
+                      >
+                        🔒 Apakah kerahasiaan dijamin?
+                      </button>
+                      <button 
+                        onClick={() => handleSendFABMsg("Bisakah pengerjaan dikejar untuk deadline besok malam?")}
+                        className="quick-btn text-left text-[11px] border border-slate-200 rounded-xl px-3 py-2 hover:bg-[#f2f3fb] transition hover:translate-x-1 bg-white cursor-pointer"
+                      >
+                        ⚡ Bisa kerjakan deadline besok?
+                      </button>
+                    </div>
+                  )}
+
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Input area */}
+                <div className={`p-3 bg-white border-t border-outline-variant/30 flex gap-2 shrink-0 ${isMobile ? "pb-safe mb-2" : ""}`}>
+                  <input 
+                    value={inputText}
+                    onChange={(e) => handleInputChange(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSendFABMsg()}
+                    className="flex-1 border border-outline-variant/60 rounded-full px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-primary/40 focus:bg-white text-on-surface" 
+                    placeholder="Tulis pesan konseling..." 
+                  />
+                  <button 
+                    onClick={() => handleSendFABMsg()}
+                    className="bg-primary w-8 h-8 rounded-full text-white flex items-center justify-center hover:scale-105 active:scale-95 transition shrink-0 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-sm">send</span>
+                  </button>
+                </div>
+
+                {/* Quick entry redirect to real WhatsApp */}
+                <div className={`px-3 pb-3 bg-white shrink-0 ${isMobile ? "pb-safe-bottom" : ""}`}>
+                  <a 
+                    href="https://wa.me/6281234567890" 
+                    target="_blank"
+                    referrerPolicy="no-referrer"
+                    className="block w-full text-center py-2 bg-green-500 hover:bg-green-600 text-white rounded-full text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm"
+                  >
+                    <span className="material-symbols-outlined text-xs">support_agent</span> Chat WA Admin Manusia
+                  </a>
+                </div>
+              </>
+            )}
+
+          </div>
+        )}
+
+        {!chatOpen && (
+          <button 
+            onClick={() => { setChatOpen(true); setShowWelcomeBubble(false); }}
+            className={`flex items-center gap-3 px-5 py-3.5 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 relative group cursor-pointer border border-white/20`}
+          >
+            <div className="relative">
+              <span className="material-symbols-outlined text-2xl group-hover:rotate-12 transition">smart_toy</span>
+              <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 border-2 border-primary rounded-full"></span>
+            </div>
+            <div className="flex flex-col items-start leading-none">
+              <span className="text-sm font-extrabold">AI Sikobae</span>
+              <span className="text-[10px] opacity-80 font-bold flex items-center gap-1 mt-0.5">
+                <span className="w-1 h-1 bg-green-400 rounded-full animate-pulse"></span> Online
+              </span>
+            </div>
+            <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping opacity-40 pointer-events-none"></span>
+          </button>
+        )}
+      </div>
+
+      {/* MODAL FORM: WRITE & PUBLISH TESTIMONIAL INSTANTLY */}
+      {showTestimonialForm && (
+        <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 shadow-2xl max-w-md w-full border border-slate-100 text-left animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+              <h3 className="text-lg font-display font-extrabold text-on-surface flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary">rate_review</span>
+                Tulis Testimoni Anda
+              </h3>
+              <button 
+                onClick={() => setShowTestimonialForm(false)}
+                className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full p-1.5 transition cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+
+            {submitSuccess ? (
+              <div className="text-center py-8">
+                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
+                  <span className="material-symbols-outlined text-green-700 text-3xl">check_circle</span>
+                </div>
+                <h4 className="font-bold text-[#1b5e20] text-lg">Berhasil Dipublikasikan!</h4>
+                <p className="text-xs text-slate-600 mt-2">
+                  Terima kasih banyak! Testimoni Anda telah dipublikasikan secara instan dan dapat dilihat langsung di beranda Sikobae.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitTestimonial} className="space-y-4">
+                {submitError && (
+                  <div className="p-3 bg-red-50 text-[#b71c1c] text-xs font-semibold rounded-xl border border-red-150">
+                    ⚠️ {submitError}
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">Nama Lengkap Anda</label>
+                  <input
+                    type="text"
+                    required
+                    value={newTestimonialName}
+                    onChange={(e) => setNewTestimonialName(e.target.value)}
+                    className="w-full text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/45 focus:bg-white rounded-xl px-3 inline-block h-10 text-on-surface"
+                    placeholder="Contoh: Ahmad Farel"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">Universitas & Program Studi</label>
+                  <input
+                    type="text"
+                    required
+                    value={newTestimonialRole}
+                    onChange={(e) => setNewTestimonialRole(e.target.value)}
+                    className="w-full text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/45 focus:bg-white rounded-xl px-3 inline-block h-10 text-on-surface"
+                    placeholder="Contoh: Mahasiswa UI - Teknik Informatika"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">Berikan Rating Bintang</label>
+                  <div className="flex gap-2 items-center">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setNewTestimonialScore(star)}
+                        className="p-1 hover:scale-110 active:scale-90 transition cursor-pointer"
+                      >
+                        <span className={`material-symbols-outlined text-2xl ${
+                          star <= newTestimonialScore ? "text-amber-500 fill-amber-500 font-variation-fill" : "text-slate-300"
+                        }`}>
+                          star
+                        </span>
+                      </button>
+                    ))}
+                    <span className="text-xs font-bold text-on-surface-variant ml-2">({newTestimonialScore}/5)</span>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-on-surface mb-1">Isi Pesan Testimoni</label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={newTestimonialReview}
+                    onChange={(e) => setNewTestimonialReview(e.target.value)}
+                    className="w-full text-xs bg-slate-50 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/45 focus:bg-white rounded-xl p-3 text-on-surface resize-none"
+                    placeholder="Tuliskan pengalaman positif Anda menggunakan layanan bimbingan di Sikobae..."
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    className="w-full py-3 bg-gradient-to-r from-primary to-secondary text-white font-bold text-xs rounded-xl shadow-md hover:opacity-95 hover:shadow-lg transition cursor-pointer"
+                  >
+                    Kirim & Publikasikan Instan 🚀
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ══════════ IDENTITY FORM MODAL (When triggered from section chat or elsewhere) ══════════ */}
+      {showIdentityModal && (
+        <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 shadow-2xl max-w-sm w-full border border-slate-100 text-left animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex justify-between items-center mb-4 pb-2 border-b border-slate-100 select-none">
+              <h3 className="text-sm font-display font-extrabold text-on-surface flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary">how_to_reg</span>
+                Identitas Konseling Anda
+              </h3>
+              <button 
+                onClick={() => setShowIdentityModal(false)}
+                className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full p-1.5 transition cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+
+            <form onSubmit={handleIdentitySubmit} className="flex flex-col gap-4">
+              <div className="text-center mb-1 bg-slate-50 p-3 rounded-2xl border border-slate-100 select-none">
+                <p className="text-xs font-semibold text-slate-700">Silakan isi nama asli Anda</p>
+                <p className="text-[10px] text-slate-500 mt-1 leading-normal">Mohon isi identitas asli Anda sebelum memulai konsultasi tugas di Sikobae agar langsung terhubung ke prioritas antrean Admin.</p>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Nama Lengkap Asli</label>
+                <div className="relative">
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">person</span>
+                  <input 
+                    type="text"
+                    required
+                    value={userNameInput}
+                    onChange={(e) => setUserNameInput(e.target.value)}
+                    placeholder="Contoh: Siti Rahma"
+                    className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-3 focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs text-slate-800 outline-none placeholder:text-slate-400"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Kontak Aktif (WA / Email)</label>
+                <div className="relative">
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-base">mail</span>
+                  <input 
+                    type="text"
+                    required
+                    value={userEmailInput}
+                    onChange={(e) => setUserEmailInput(e.target.value)}
+                    placeholder="Contoh: 081234567890 / siti@gmail.com"
+                    className="w-full bg-white border border-slate-200 rounded-xl py-2.5 pl-9 pr-3 focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs text-slate-800 outline-none placeholder:text-slate-400"
+                  />
+                </div>
+              </div>
+
+              <button 
+                type="submit"
+                className="w-full mt-2 py-3 bg-gradient-to-r from-primary to-secondary rounded-xl text-white font-extrabold text-xs shadow-md hover:shadow-lg transition active:scale-98 cursor-pointer text-center"
+              >
+                Mulai Pembicaraan
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

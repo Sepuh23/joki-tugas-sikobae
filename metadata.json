@@ -1,0 +1,6 @@
+{
+  "name": "Sikobae Admin",
+  "description": "Premium academic assignment services management platform for Sikobae",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

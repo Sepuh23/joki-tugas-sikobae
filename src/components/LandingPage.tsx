@@ -102,7 +102,52 @@ export default function LandingPage() {
   const [approvedTestimonials, setApprovedTestimonials] = useState<Testimonial[]>([]);
   
   // Dynamic Services Catalog state with deep fallback
-  const [activeServices, setActiveServices] = useState<Service[]>([]);
+  const [activeServices, setActiveServices] = useState<Service[]>([
+    {
+      id: "srv-1",
+      title: "Tugas Kuliah",
+      icon: "article",
+      description: "Makalah, Essay, Review Jurnal Ilmiah, & Laporan Praktikum berkualitas.",
+      features: ["Makalah & Essay", "Review Jurnal Ilmiah", "Laporan Praktikum"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
+      status: "enabled",
+      minPrice: 25000,
+      maxPrice: 250000
+    },
+    {
+      id: "srv-2",
+      title: "Coding Project",
+      icon: "terminal",
+      description: "Web Apps, Python, Data Science, Java, C++, Android, and more.",
+      features: ["Web Apps (Laravel / React)", "Python & Data Science", "Java, C++, Android"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
+      status: "enabled",
+      minPrice: 150000,
+      maxPrice: 2500000
+    },
+    {
+      id: "srv-3",
+      title: "Presentasi Premium",
+      icon: "co_present",
+      description: "Desain presentasi PowerPoint, Canva, Pitch Deck berkualitas tinggi.",
+      features: ["PowerPoint Premium", "Desain Canva Elegan", "Pitch Deck Kompetisi"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
+      status: "enabled",
+      minPrice: 50000,
+      maxPrice: 500000
+    },
+    {
+      id: "srv-4",
+      title: "Layanan Desain",
+      icon: "design_services",
+      description: "Desain UI/UX Figma, Poster, Infografis, Logo, and Vector.",
+      features: ["UI/UX Figma Design", "Poster & Infografis Kuliah", "Vector & Skenario Diagram"],
+      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
+      status: "enabled",
+      minPrice: 75000,
+      maxPrice: 1000000
+    }
+  ]);
 
   const loadServices = () => {
     fetch("/api/services")
@@ -111,9 +156,11 @@ export default function LandingPage() {
         return r.json();
       })
       .then(data => {
-        if (Array.isArray(data)) {
+        if (Array.isArray(data) && data.length > 0) {
           const enabled = data.filter((s: any) => s.status === "enabled");
-          setActiveServices(enabled);
+          if (enabled.length > 0) {
+            setActiveServices(enabled);
+          }
         }
       })
       .catch(e => console.error("Error loading services", e));
@@ -693,8 +740,8 @@ export default function LandingPage() {
     <div className={`cloud-bg min-h-screen relative flex flex-col font-sans ${landingTheme === "light" ? "landing-light text-[#0F172A]" : "landing-dark text-white"}`}>
       
       {/* ══════════ TOP BAR ══════════ */}
-      <nav className="nav-glass sticky top-0 w-full z-50 border-b border-white/40 shadow-sm">
-        <div className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-3.5 flex justify-between items-center">
+      <nav className="nav-glass sticky top-0 w-full z-50 border-b border-white/40 shadow-sm transition-all duration-300">
+        <div className="w-full max-w-screen-2xl mx-auto px-6 md:px-12 py-3.5 flex justify-between items-center text-on-surface">
           <motion.div 
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -702,8 +749,8 @@ export default function LandingPage() {
             className="flex items-center gap-2 group cursor-pointer"
           >
             <span className="plane-icon text-2xl group-hover:rotate-12 transition-transform duration-300">✈️</span>
-            <span className="font-display font-extrabold text-xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              JokiTugas Sikobae
+            <span className="font-display font-extrabold text-lg md:text-xl lg:text-2xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+              {siteSettings.websiteName}
             </span>
           </motion.div>
           
@@ -825,49 +872,51 @@ export default function LandingPage() {
       </nav>
 
       {/* ══════════ HERO SECTION ══════════ */}
-      <section id="hero-section" className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 pt-4 md:pt-16 pb-12 md:pb-16 transition-all">
-        <div className="flex flex-col lg:grid lg:grid-cols-[45%_55%] gap-8 lg:gap-10 items-center">
+      <section id="hero-section" className="w-full max-w-screen-2xl mx-auto px-6 md:px-12 pt-8 md:pt-16 pb-12 md:pb-20">
+        <div className="flex flex-col lg:grid lg:grid-cols-[48%_52%] gap-12 lg:gap-16 items-center">
           <div className="text-left animate-fade-in order-1">
-            <div className="inline-flex items-center gap-2 bg-[#d0e4ff]/70 px-4 py-1.5 rounded-full text-xs md:text-sm border border-[#d0e4ff] mb-4">
-              <span>✨</span> Solusi Tugas Mahasiswa Terpercaya
+            <div className="inline-flex items-center gap-2 bg-primary/10 px-4 py-1.5 rounded-full text-xs md:text-sm border border-primary/20 mb-6 text-primary font-bold">
+              <span className="animate-pulse">✨</span> Solusi Jasa Akademik Terpercaya
             </div>
             
-            <h1 className="text-3xl md:text-5xl font-display font-extrabold leading-tight text-on-surface">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-extrabold leading-[1.1] text-on-surface tracking-tight">
               {siteSettings.heroTitle}
             </h1>
             
-            <p className="text-sm md:text-lg text-on-surface-variant max-w-lg mt-3 leading-relaxed">
+            <p className="text-base md:text-lg lg:text-xl text-on-surface-variant max-w-xl mt-6 leading-relaxed opacity-90">
               {siteSettings.heroSubtitle}
             </p>
             
-            <div className="flex flex-wrap gap-3 mt-6">
+            <div className="flex flex-wrap gap-4 mt-10">
               <a 
                 href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
                 target="_blank"
                 referrerPolicy="no-referrer"
-                className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-7 py-3 rounded-full text-sm font-semibold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition btn-glow group"
+                className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-8 py-4 rounded-full text-base font-bold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition-all duration-300 btn-glow group"
               >
                 {siteSettings.heroButtonText}
-                <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition">arrow_forward</span>
+                <span className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">chat</span>
               </a>
-              <a href="#services" className="w-full sm:w-auto glass-panel px-7 py-3 rounded-full text-sm font-semibold hover:bg-surface-variant transition text-on-surface flex justify-center items-center">
-                Lihat Jasa
+              <a href="#services" className="w-full sm:w-auto glass-panel px-8 py-4 rounded-full text-base font-bold hover:bg-surface-variant transition text-on-surface flex justify-center items-center border border-on-surface/10">
+                Eksplor Layanan
               </a>
             </div>
             
-            <div className="flex items-center gap-6 md:gap-8 pt-5 mt-6 border-t border-[#c1c7d3]/40 max-w-xs justify-between lg:justify-start">
+            <div className="flex items-center gap-10 pt-10 mt-10 border-t border-on-surface/10 justify-between lg:justify-start">
               <div>
-                <p className="text-2xl md:text-3xl font-display font-extrabold text-primary">5,000+</p>
-                <p className="text-[10px] md:text-sm text-on-surface-variant uppercase tracking-wider font-bold">Selesai</p>
+                <p className="text-3xl lg:text-4xl font-display font-extrabold text-primary">5,000+</p>
+                <p className="text-xs md:text-sm text-on-surface-variant uppercase tracking-widest font-bold opacity-70">Order Selesai</p>
               </div>
+              <div className="w-px h-10 bg-on-surface/10 hidden sm:block"></div>
               <div>
-                <p className="text-2xl md:text-3xl font-display font-extrabold text-primary">4.9<span className="text-sm md:text-base font-normal">/5</span></p>
-                <p className="text-[10px] md:text-sm text-on-surface-variant uppercase tracking-wider font-bold">Rating</p>
+                <p className="text-3xl lg:text-4xl font-display font-extrabold text-primary">4.9<span className="text-base md:text-xl font-normal opacity-50">/5</span></p>
+                <p className="text-xs md:text-sm text-on-surface-variant uppercase tracking-widest font-bold opacity-70">Rating Kepuasan</p>
               </div>
             </div>
           </div>
 
-          <div className="relative h-[250px] sm:h-[350px] md:h-[420px] flex justify-center items-center order-2">
+          <div className="relative w-full h-[300px] sm:h-[400px] lg:h-[500px] flex justify-center items-center order-2">
+            <div className="absolute inset-0 bg-primary/5 rounded-full blur-[100px] -z-10 animate-pulse"></div>
             <img 
               src="https://lh3.googleusercontent.com/aida/AP1WRLuy6q-sq35-2yFGGDGfarGtqCz6jTz66TWL1rHxCth7k0oHoiueudsav7LgmfuJskJDn6BxrxCjqNypa4U8rYD86dJ4KhRD4YH7ZhC4ip3LP-pMU--tLmkYOvgXBRTkSmWHsittAuCmfXp3mLoVC2TiqK1tIacvXLW_Bi9zUsZO6L6yh9ph-52LNs_blbFoC-Yja_7_sNwma2npcPzqUUOkGCWjgBGZ-Ztn9QFel5_LauByo6stW8yEvw"
               alt="Hero illustration of a smart academic student working seamlessly" 
@@ -894,28 +943,26 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ══════════ SERVICES CATALOG ══════════ */}
-      <section id="services" className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-12 md:py-16">
-        <div className="text-center mb-10 md:mb-12">
-          <h2 className="text-2xl md:text-3xl font-display font-extrabold text-on-surface">{siteSettings.servicesTitle}</h2>
-          <p className="text-on-surface-variant mt-2 max-w-sm md:max-w-md mx-auto text-xs md:text-sm">{siteSettings.servicesSubtitle}</p>
+      <section id="services" className="w-full max-w-screen-2xl mx-auto px-6 md:px-12 py-16 md:py-28">
+        <div className="text-center mb-16 md:mb-20">
+          <h2 className="text-4xl md:text-5xl font-display font-extrabold text-on-surface tracking-tight">{siteSettings.servicesTitle}</h2>
+          <p className="text-on-surface-variant mt-4 max-w-2xl mx-auto text-base md:text-lg leading-relaxed opacity-90">{siteSettings.servicesSubtitle}</p>
         </div>
         
         <motion.div 
           initial="hidden"
           whileInView="show"
-          viewport={{ once: true, margin: "-50px" }}
+          viewport={{ once: true, margin: "-20px" }}
           variants={{
             hidden: { opacity: 0 },
             show: {
               opacity: 1,
               transition: {
-                staggerChildren: 0.1,
-                delayChildren: 0.2
+                staggerChildren: 0.1
               }
             }
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-6 md:gap-10"
         >
           {activeServices.map((service, index) => {
             const bgs = [

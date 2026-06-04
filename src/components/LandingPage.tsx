@@ -28,12 +28,9 @@ export default function LandingPage() {
     scrollToTop();
     
     // Multiple backup scrolls to capture layout shifts as data loads
-    const t1 = setTimeout(scrollToTop, 0);
-    const t2 = setTimeout(scrollToTop, 100);
-    const t3 = setTimeout(scrollToTop, 300);
-    const t4 = setTimeout(scrollToTop, 600);
-    const t5 = setTimeout(scrollToTop, 1200);
-    const t6 = setTimeout(scrollToTop, 2500);
+    const t1 = setTimeout(scrollToTop, 100);
+    const t2 = setTimeout(scrollToTop, 800);
+    const t3 = setTimeout(scrollToTop, 2000);
 
     return () => {
         if ('scrollRestoration' in window.history) {
@@ -42,9 +39,6 @@ export default function LandingPage() {
         clearTimeout(t1);
         clearTimeout(t2);
         clearTimeout(t3);
-        clearTimeout(t4);
-        clearTimeout(t5);
-        clearTimeout(t6);
     };
   }, []);
 
@@ -795,7 +789,7 @@ export default function LandingPage() {
       </nav>
 
       {/* ══════════ HERO SECTION ══════════ */}
-      <section className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 pt-4 md:pt-16 pb-12 md:pb-16 transition-all">
+      <section id="hero-section" className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 pt-4 md:pt-16 pb-12 md:pb-16 transition-all">
         <div className="flex flex-col lg:grid lg:grid-cols-[45%_55%] gap-8 lg:gap-10 items-center">
           <div className="text-left animate-fade-in order-1">
             <div className="inline-flex items-center gap-2 bg-[#d0e4ff]/70 px-4 py-1.5 rounded-full text-xs md:text-sm border border-[#d0e4ff] mb-4">
@@ -842,6 +836,7 @@ export default function LandingPage() {
               src="https://lh3.googleusercontent.com/aida/AP1WRLuy6q-sq35-2yFGGDGfarGtqCz6jTz66TWL1rHxCth7k0oHoiueudsav7LgmfuJskJDn6BxrxCjqNypa4U8rYD86dJ4KhRD4YH7ZhC4ip3LP-pMU--tLmkYOvgXBRTkSmWHsittAuCmfXp3mLoVC2TiqK1tIacvXLW_Bi9zUsZO6L6yh9ph-52LNs_blbFoC-Yja_7_sNwma2npcPzqUUOkGCWjgBGZ-Ztn9QFel5_LauByo6stW8yEvw"
               alt="Hero illustration of a smart academic student working seamlessly" 
               className="w-full h-full object-contain drop-shadow-2xl z-10 animate-float"
+              decoding="async"
               referrerPolicy="no-referrer"
             />
             

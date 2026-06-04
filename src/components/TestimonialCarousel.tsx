@@ -60,6 +60,7 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
                       src={t.avatarUrl} 
                       alt={t.name}
                       className="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-100"
+                      loading="lazy"
                       referrerPolicy="no-referrer"
                     />
                   ) : (

@@ -21,6 +21,14 @@ export default function ServiceManagement({ searchQuery }: { searchQuery: string
   const [maxPrice, setMaxPrice] = useState<number>(0);
   const [errors, setErrors] = useState("");
 
+  // Icon list for picker
+  const AVAILABLE_ICONS = [
+    "article", "terminal", "co_present", "design_services", 
+    "description", "quiz", "edit_square", "menu_book", 
+    "translate", "monitoring", "rocket_launch", "school",
+    "developer_mode", "database", "analytics", "auto_stories"
+  ];
+
   const loadServices = () => {
     fetch("/api/services")
       .then(res => res.json())
@@ -434,6 +442,25 @@ export default function ServiceManagement({ searchQuery }: { searchQuery: string
 
             <form onSubmit={handleSaveService} className="flex flex-col gap-4">
               
+              {/* Optional: Simple Live Preview Card */}
+              <div className="bg-slate-50 border border-dashed border-[#c1c7d3]/50 rounded-2xl p-4 mb-2 flex items-center justify-center select-none">
+                <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 w-full max-w-[280px] flex flex-col gap-3">
+                   <div className="bg-[#d0e4ff] text-primary w-10 h-10 rounded-full flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-xl">{icon || 'article'}</span>
+                   </div>
+                   <div>
+                     <h4 className="text-sm font-display font-extrabold text-on-surface truncate">{title || "Service Title Preview"}</h4>
+                     <div className="flex items-center gap-1.5 mt-1 text-emerald-600 font-bold bg-emerald-50 self-start px-1.5 py-0.5 rounded border border-emerald-100">
+                      <span className="text-[9px]">Mulai From Rp {minPrice.toLocaleString("id")}</span>
+                    </div>
+                   </div>
+                   <p className="text-[10px] text-on-surface-variant line-clamp-2 leading-relaxed">
+                     {description || "Summary description will appear here..."}
+                   </p>
+                </div>
+                <div className="ml-4 text-[10px] text-zinc-400 font-bold uppercase tracking-widest [writing-mode:vertical-lr] opacity-40">Live Preview</div>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 
                 {/* 1. Title */}
@@ -449,23 +476,34 @@ export default function ServiceManagement({ searchQuery }: { searchQuery: string
                   />
                 </div>
 
-                {/* 2. Icon (Material UI name picker) */}
+                {/* 2. Icon Picker */}
                 <div className="flex flex-col gap-1">
-                  <div className="flex justify-between items-center">
-                    <label className="text-[11px] font-extrabold text-on-surface-variant uppercase tracking-wider">Icon Tag Identifier</label>
-                    <span className="text-[9px] text-[#2b6193] font-mono leading-none">Material Symbol Token</span>
+                  <label className="text-[11px] font-extrabold text-on-surface-variant uppercase tracking-wider">Select Icon</label>
+                  <div className="grid grid-cols-8 gap-1.5 p-2 bg-slate-50/50 border border-[#c1c7d3]/40 rounded-xl max-h-[100px] overflow-y-auto custom-scrollbar">
+                    {AVAILABLE_ICONS.map(ic => (
+                      <button
+                        key={ic}
+                        type="button"
+                        onClick={() => setIcon(ic)}
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
+                          icon === ic 
+                            ? "bg-primary text-white shadow-md scale-110" 
+                            : "hover:bg-slate-200 text-on-surface-variant"
+                        }`}
+                      >
+                        <span className="material-symbols-outlined text-base">{ic}</span>
+                      </button>
+                    ))}
                   </div>
-                  <div className="relative">
-                    <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-primary font-normal text-base">
-                      {icon || "article"}
-                    </span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-[10px] text-on-surface-variant">Selected: <span className="font-mono font-bold text-primary">{icon}</span></span>
                     <input 
                       type="text"
-                      required
                       value={icon}
                       onChange={(e) => setIcon(e.target.value)}
-                      placeholder="e.g. Terminal, article, co_present, brush"
-                      className="w-full bg-slate-50/50 border border-[#c1c7d3]/40 rounded-xl py-2 px-3 focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs outline-none font-mono text-on-surface"
+                      placeholder="Custom tag..."
+                      className="text-[9px] bg-white border border-slate-200 rounded px-1.5 py-0.5 outline-none focus:border-primary"
+                      title="Or type custom Material Symbol name"
                     />
                   </div>
                 </div>

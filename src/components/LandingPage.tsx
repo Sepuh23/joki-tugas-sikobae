@@ -102,52 +102,7 @@ export default function LandingPage() {
   const [approvedTestimonials, setApprovedTestimonials] = useState<Testimonial[]>([]);
   
   // Dynamic Services Catalog state with deep fallback
-  const [activeServices, setActiveServices] = useState<Service[]>([
-    {
-      id: "srv-1",
-      title: "Tugas Kuliah",
-      icon: "article",
-      description: "Makalah, Essay, Review Jurnal Ilmiah, & Laporan Praktikum berkualitas.",
-      features: ["Makalah & Essay", "Review Jurnal Ilmiah", "Laporan Praktikum"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
-      status: "enabled",
-      minPrice: 25000,
-      maxPrice: 250000
-    },
-    {
-      id: "srv-2",
-      title: "Coding Project",
-      icon: "terminal",
-      description: "Web Apps, Python, Data Science, Java, C++, Android, and more.",
-      features: ["Web Apps (Laravel / React)", "Python & Data Science", "Java, C++, Android"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
-      status: "enabled",
-      minPrice: 150000,
-      maxPrice: 2500000
-    },
-    {
-      id: "srv-3",
-      title: "Presentasi Premium",
-      icon: "co_present",
-      description: "Desain presentasi PowerPoint, Canva, Pitch Deck berkualitas tinggi.",
-      features: ["PowerPoint Premium", "Desain Canva Elegan", "Pitch Deck Kompetisi"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
-      status: "enabled",
-      minPrice: 50000,
-      maxPrice: 500000
-    },
-    {
-      id: "srv-4",
-      title: "Layanan Desain",
-      icon: "design_services",
-      description: "Desain UI/UX Figma, Poster, Infografis, Logo, and Vector.",
-      features: ["UI/UX Figma Design", "Poster & Infografis Kuliah", "Vector & Skenario Diagram"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
-      status: "enabled",
-      minPrice: 75000,
-      maxPrice: 1000000
-    }
-  ]);
+  const [activeServices, setActiveServices] = useState<Service[]>([]);
 
   const loadServices = () => {
     fetch("/api/services")
@@ -960,7 +915,7 @@ export default function LandingPage() {
               }
             }
           }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"
         >
           {activeServices.map((service, index) => {
             const bgs = [

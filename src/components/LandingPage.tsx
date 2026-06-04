@@ -1,7 +1,39 @@
 import { useState, useEffect, useRef, FormEvent } from "react";
 import { Testimonial, ChatSession, ChatMessage, Service } from "../types";
+import TestimonialCarousel from "./TestimonialCarousel";
 
 export default function LandingPage() {
+  // Ensure we start at the top of the page on initial load and suppress anchor jumps
+  useEffect(() => {
+    // Disable browser scroll restoration to prevent jumps
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+
+    if (window.location.hash) {
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+    }
+    
+    // Forced immediate scroll to top
+    window.scrollTo(0, 0);
+    
+    // Backup scroll in case of layout shifts
+    const timer = setTimeout(() => {
+        window.scrollTo(0, 0);
+    }, 100);
+
+    return () => {
+        if ('scrollRestoration' in window.history) {
+            window.history.scrollRestoration = 'auto';
+        }
+        clearTimeout(timer);
+    };
+  }, []);
+
   // Mobile detection for chat widget
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -190,6 +222,8 @@ export default function LandingPage() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const sectionEndRef = useRef<HTMLDivElement>(null);
+  const isFirstRenderSectionChat = useRef(true);
+  const isFirstRenderFABChat = useRef(true);
 
   const loadApprovedTestimonials = () => {
     fetch("/api/testimonials")
@@ -254,15 +288,23 @@ export default function LandingPage() {
 
   // Sync scroll for chat FAB
   useEffect(() => {
+    if (isFirstRenderFABChat.current) {
+      isFirstRenderFABChat.current = false;
+      return;
+    }
     if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [session?.messages, isTyping, chatOpen]);
 
   // Sync scroll for page content chat preview
   useEffect(() => {
+    if (isFirstRenderSectionChat.current) {
+      isFirstRenderSectionChat.current = false;
+      return;
+    }
     if (sectionEndRef.current) {
-      sectionEndRef.current.scrollIntoView({ behavior: "smooth" });
+      sectionEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [sectionMessages, sectionTyping]);
 
@@ -622,7 +664,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className={`cloud-bg min-h-screen relative flex flex-col font-sans transition-all duration-300 ${landingTheme === "light" ? "landing-light text-[#0F172A]" : "landing-dark text-white"}`}>
+    <div className={`cloud-bg min-h-screen relative flex flex-col font-sans ${landingTheme === "light" ? "landing-light text-[#0F172A]" : "landing-dark text-white"}`}>
       
       {/* ══════════ TOP BAR ══════════ */}
       <nav className="nav-glass sticky top-0 w-full z-50 border-b border-white/40 shadow-sm">
@@ -739,10 +781,10 @@ export default function LandingPage() {
       </nav>
 
       {/* ══════════ HERO SECTION ══════════ */}
-      <section className="max-w-6xl mx-auto px-4 md:px-16 pt-8 md:pt-20 pb-16">
-        <div className="grid lg:grid-cols-2 gap-10 items-center">
-          <div className="text-left animate-fade-in order-2 lg:order-1">
-            <div className="inline-flex items-center gap-2 bg-[#d0e4ff]/70 px-4 py-2 rounded-full text-xs md:text-sm border border-[#d0e4ff] mb-5">
+      <section className="max-w-6xl mx-auto px-4 md:px-16 pt-4 md:pt-16 pb-12 md:pb-16 transition-all">
+        <div className="flex flex-col lg:grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+          <div className="text-left animate-fade-in order-1">
+            <div className="inline-flex items-center gap-2 bg-[#d0e4ff]/70 px-4 py-1.5 rounded-full text-xs md:text-sm border border-[#d0e4ff] mb-4">
               <span>✨</span> Solusi Tugas Mahasiswa Terpercaya
             </div>
             
@@ -750,26 +792,26 @@ export default function LandingPage() {
               {siteSettings.heroTitle}
             </h1>
             
-            <p className="text-base md:text-lg text-on-surface-variant max-w-lg mt-4 leading-relaxed">
+            <p className="text-sm md:text-lg text-on-surface-variant max-w-lg mt-3 leading-relaxed">
               {siteSettings.heroSubtitle}
             </p>
             
-            <div className="flex flex-wrap gap-3 md:gap-4 mt-8">
+            <div className="flex flex-wrap gap-3 mt-6">
               <a 
                 href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
                 target="_blank"
                 referrerPolicy="no-referrer"
-                className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-7 py-3.5 rounded-full text-sm font-semibold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition btn-glow group"
+                className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-7 py-3 rounded-full text-sm font-semibold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition btn-glow group"
               >
                 {siteSettings.heroButtonText}
                 <span className="material-symbols-outlined text-base group-hover:translate-x-1 transition">arrow_forward</span>
               </a>
-              <a href="#services" className="w-full sm:w-auto glass-panel px-7 py-3.5 rounded-full text-sm font-semibold hover:bg-surface-variant transition text-on-surface flex justify-center items-center">
+              <a href="#services" className="w-full sm:w-auto glass-panel px-7 py-3 rounded-full text-sm font-semibold hover:bg-surface-variant transition text-on-surface flex justify-center items-center">
                 Lihat Jasa
               </a>
             </div>
             
-            <div className="flex items-center gap-6 md:gap-8 pt-6 mt-8 border-t border-[#c1c7d3]/40 max-w-xs justify-between lg:justify-start">
+            <div className="flex items-center gap-6 md:gap-8 pt-5 mt-6 border-t border-[#c1c7d3]/40 max-w-xs justify-between lg:justify-start">
               <div>
                 <p className="text-2xl md:text-3xl font-display font-extrabold text-primary">5,000+</p>
                 <p className="text-[10px] md:text-sm text-on-surface-variant uppercase tracking-wider font-bold">Selesai</p>
@@ -781,7 +823,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="relative h-[280px] sm:h-[350px] md:h-[420px] flex justify-center items-center order-1 lg:order-2">
+          <div className="relative h-[250px] sm:h-[350px] md:h-[420px] flex justify-center items-center order-2">
             <img 
               src="https://lh3.googleusercontent.com/aida/AP1WRLuy6q-sq35-2yFGGDGfarGtqCz6jTz66TWL1rHxCth7k0oHoiueudsav7LgmfuJskJDn6BxrxCjqNypa4U8rYD86dJ4KhRD4YH7ZhC4ip3LP-pMU--tLmkYOvgXBRTkSmWHsittAuCmfXp3mLoVC2TiqK1tIacvXLW_Bi9zUsZO6L6yh9ph-52LNs_blbFoC-Yja_7_sNwma2npcPzqUUOkGCWjgBGZ-Ztn9QFel5_LauByo6stW8yEvw"
               alt="Hero illustration of a smart academic student working seamlessly" 
@@ -1013,42 +1055,7 @@ export default function LandingPage() {
           <p className="text-on-surface-variant mt-1 text-sm">{siteSettings.testimonialsSubtitle}</p>
         </div>
 
-        <div className="flex overflow-x-auto gap-6 pb-4 hide-scrollbar snap-x">
-          {approvedTestimonials.map((t) => (
-            <div 
-              key={t.id} 
-              className="min-w-[300px] md:min-w-[360px] max-w-[380px] glass-panel p-6 rounded-2xl snap-start hover:-translate-y-2 transition-transform duration-300 cursor-pointer flex-shrink-0 flex flex-col justify-between"
-            >
-              <div>
-                <div className="text-amber-500 text-lg">
-                  {"★".repeat(t.score)}{"☆".repeat(5 - t.score)}
-                </div>
-                <p className="italic my-4 text-sm text-on-surface-variant leading-relaxed">
-                  "{t.review}"
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3 border-t border-slate-100 pt-3 mt-auto">
-                {t.avatarUrl ? (
-                  <img 
-                    src={t.avatarUrl} 
-                    alt={t.name}
-                    className="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-100"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-[#d0e4ff] flex items-center justify-center font-bold text-sm text-[#2b6193]">
-                    {t.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-                <div>
-                  <p className="text-sm font-semibold text-on-surface">{t.name}</p>
-                  <p className="text-xs text-on-surface-variant">{t.role}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+        <TestimonialCarousel testimonials={approvedTestimonials} />
 
         <div className="mt-8 flex justify-center">
           <button
@@ -1177,9 +1184,9 @@ export default function LandingPage() {
         )}
 
         {chatOpen && (
-          <div className={`mb-4 overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] transition-all duration-500 origin-bottom-right flex flex-col backdrop-blur-2xl bg-white/90 border border-white/50 rounded-[2.5rem] 
+          <div className={`mb-4 overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)] transition-all duration-500 origin-bottom-right flex flex-col backdrop-blur-2xl bg-white/90 border border-white/50 rounded-[2rem] sm:rounded-[2.5rem] 
             ${isMobile 
-              ? "w-[90vw] h-[70vh] max-h-[80vh]" 
+              ? "w-[90vw] max-w-[100vw] h-[70vh] max-h-[80vh]" 
               : "w-[400px] h-[650px] max-h-[85vh]"
             }
           `}>
@@ -1413,7 +1420,7 @@ export default function LandingPage() {
                           {m.text}
                         </div>
                       ) : (
-                        <div className={`relative px-4 py-3 rounded-[1.3rem] text-[13px] leading-relaxed shadow-sm group transition-all duration-300 ${
+                        <div className={`relative px-4 py-3 rounded-[1.3rem] text-[13px] leading-relaxed shadow-sm group transition-all duration-300 break-words overflow-wrap-anywhere ${
                           m.sender === "user" 
                             ? "bg-primary text-white rounded-tr-none shadow-primary/10 max-w-[85%]" 
                             : "bg-white text-slate-700 rounded-tl-none border border-slate-100 max-w-[85%] shadow-slate-200/40"

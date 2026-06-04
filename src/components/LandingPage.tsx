@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, FormEvent } from "react";
+import { motion } from "motion/react";
 import { Testimonial, ChatSession, ChatMessage, Service } from "../types";
 import TestimonialCarousel from "./TestimonialCarousel";
 
@@ -81,7 +82,8 @@ export default function LandingPage() {
     testimonialsSubtitle: "Lebih dari 1,000+ mahasiswa terdaftar puas dengan layanan konseling akademik kami.",
     ctaTitle: "Sudah Siap Menyelesaikan Tugasmu?",
     ctaDescription: "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
-    ctaButtonText: "Chat WhatsApp Sekarang"
+    lastCommit: "Never Synced",
+    lastCommitHash: ""
   });
 
   const loadSettings = () => {
@@ -677,12 +679,17 @@ export default function LandingPage() {
       {/* ══════════ TOP BAR ══════════ */}
       <nav className="nav-glass sticky top-0 w-full z-50 border-b border-white/40 shadow-sm">
         <div className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-3.5 flex justify-between items-center">
-          <div className="flex items-center gap-2 group cursor-pointer">
-            <span className="plane-icon text-2xl">✈️</span>
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            whileHover={{ scale: 1.05 }}
+            className="flex items-center gap-2 group cursor-pointer"
+          >
+            <span className="plane-icon text-2xl group-hover:rotate-12 transition-transform duration-300">✈️</span>
             <span className="font-display font-extrabold text-xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               JokiTugas Sikobae
             </span>
-          </div>
+          </motion.div>
           
           {/* Desktop & Laptop Navigation (1024px+) */}
           <div className="hidden lg:flex items-center gap-6">
@@ -711,6 +718,19 @@ export default function LandingPage() {
                 </>
               )}
             </button>
+
+            <a 
+              href="https://github.com"
+              target="_blank"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border transition-all duration-350 text-xs font-semibold cursor-pointer ${
+                landingTheme === "light"
+                  ? "border-[#c1c7d3] hover:bg-slate-100/50 text-slate-800"
+                  : "border-slate-700 hover:bg-slate-800 text-white"
+              }`}
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              <span>GitHub</span>
+            </a>
 
             <a 
               href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
@@ -865,7 +885,22 @@ export default function LandingPage() {
           <p className="text-on-surface-variant mt-2 max-w-sm md:max-w-md mx-auto text-xs md:text-sm">{siteSettings.servicesSubtitle}</p>
         </div>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        <motion.div 
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-50px" }}
+          variants={{
+            hidden: { opacity: 0 },
+            show: {
+              opacity: 1,
+              transition: {
+                staggerChildren: 0.1,
+                delayChildren: 0.2
+              }
+            }
+          }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6"
+        >
           {activeServices.map((service, index) => {
             const bgs = [
               "bg-[#d0e4ff] text-primary", 
@@ -876,7 +911,15 @@ export default function LandingPage() {
             const bgClass = bgs[index % bgs.length];
             
             return (
-              <div key={service.id} className="glass-panel rounded-3xl p-6 flex flex-col card-hover group">
+              <motion.div 
+                key={service.id} 
+                variants={{
+                  hidden: { opacity: 0, scale: 0.9, y: 20 },
+                  show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } }
+                }}
+                whileHover={{ y: -8, transition: { duration: 0.2 } }}
+                className="glass-panel rounded-3xl p-6 flex flex-col card-hover group"
+              >
                 <div className={`${bgClass} w-12 h-12 rounded-full flex items-center justify-center mb-5 group-hover:scale-110 transition duration-300`}>
                   <span className="material-symbols-outlined text-2xl">{service.icon}</span>
                 </div>
@@ -917,7 +960,7 @@ export default function LandingPage() {
                     <span className="material-symbols-outlined text-xs">smart_toy</span> Konsultasi Dulu
                   </button>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
           {activeServices.length === 0 && (
@@ -925,7 +968,7 @@ export default function LandingPage() {
               Sedang memuat katalog layanan akademik...
             </div>
           )}
-        </div>
+        </motion.div>
       </section>
 
       {/* ══════════ WHY US ══════════ */}
@@ -1145,6 +1188,11 @@ export default function LandingPage() {
             </div>
             <p className="text-sm text-on-surface-variant">Solusi akademik terpercaya untuk kesuksesan belajar mahasiswa.</p>
             <p className="text-xs text-on-surface-variant mt-4">© 2026 JokiTugas Sikobae. All rights reserved.</p>
+            <div className="flex gap-4 mt-3">
+              <a href="https://github.com" target="_blank" className="text-slate-400 hover:text-primary transition" title="GitHub Project">
+                <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+              </a>
+            </div>
           </div>
           <div>
             <h4 className="font-semibold text-sm mb-3">Navigasi</h4>

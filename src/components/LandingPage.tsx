@@ -18,19 +18,33 @@ export default function LandingPage() {
       );
     }
     
+    const scrollToTop = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
     // Forced immediate scroll to top
-    window.scrollTo(0, 0);
+    scrollToTop();
     
-    // Backup scroll in case of layout shifts
-    const timer = setTimeout(() => {
-        window.scrollTo(0, 0);
-    }, 100);
+    // Multiple backup scrolls to capture layout shifts as data loads
+    const t1 = setTimeout(scrollToTop, 0);
+    const t2 = setTimeout(scrollToTop, 100);
+    const t3 = setTimeout(scrollToTop, 300);
+    const t4 = setTimeout(scrollToTop, 600);
+    const t5 = setTimeout(scrollToTop, 1200);
+    const t6 = setTimeout(scrollToTop, 2500);
 
     return () => {
         if ('scrollRestoration' in window.history) {
             window.history.scrollRestoration = 'auto';
         }
-        clearTimeout(timer);
+        clearTimeout(t1);
+        clearTimeout(t2);
+        clearTimeout(t3);
+        clearTimeout(t4);
+        clearTimeout(t5);
+        clearTimeout(t6);
     };
   }, []);
 
@@ -292,8 +306,8 @@ export default function LandingPage() {
       isFirstRenderFABChat.current = false;
       return;
     }
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (messagesEndRef.current && chatOpen) {
+      messagesEndRef.current.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }, [session?.messages, isTyping, chatOpen]);
 
@@ -304,7 +318,7 @@ export default function LandingPage() {
       return;
     }
     if (sectionEndRef.current) {
-      sectionEndRef.current.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      sectionEndRef.current.scrollIntoView({ behavior: "auto", block: "nearest" });
     }
   }, [sectionMessages, sectionTyping]);
 
@@ -668,7 +682,7 @@ export default function LandingPage() {
       
       {/* ══════════ TOP BAR ══════════ */}
       <nav className="nav-glass sticky top-0 w-full z-50 border-b border-white/40 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 md:px-16 py-3.5 flex justify-between items-center">
+        <div className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-3.5 flex justify-between items-center">
           <div className="flex items-center gap-2 group cursor-pointer">
             <span className="plane-icon text-2xl">✈️</span>
             <span className="font-display font-extrabold text-xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
@@ -781,8 +795,8 @@ export default function LandingPage() {
       </nav>
 
       {/* ══════════ HERO SECTION ══════════ */}
-      <section className="max-w-6xl mx-auto px-4 md:px-16 pt-4 md:pt-16 pb-12 md:pb-16 transition-all">
-        <div className="flex flex-col lg:grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
+      <section className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 pt-4 md:pt-16 pb-12 md:pb-16 transition-all">
+        <div className="flex flex-col lg:grid lg:grid-cols-[45%_55%] gap-8 lg:gap-10 items-center">
           <div className="text-left animate-fade-in order-1">
             <div className="inline-flex items-center gap-2 bg-[#d0e4ff]/70 px-4 py-1.5 rounded-full text-xs md:text-sm border border-[#d0e4ff] mb-4">
               <span>✨</span> Solusi Tugas Mahasiswa Terpercaya
@@ -850,7 +864,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════ SERVICES CATALOG ══════════ */}
-      <section id="services" className="max-w-6xl mx-auto px-4 md:px-16 py-12 md:py-16">
+      <section id="services" className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-12 md:py-16">
         <div className="text-center mb-10 md:mb-12">
           <h2 className="text-2xl md:text-3xl font-display font-extrabold text-on-surface">{siteSettings.servicesTitle}</h2>
           <p className="text-on-surface-variant mt-2 max-w-sm md:max-w-md mx-auto text-xs md:text-sm">{siteSettings.servicesSubtitle}</p>
@@ -920,7 +934,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════ WHY US ══════════ */}
-      <section className="max-w-6xl mx-auto px-4 md:px-16 py-8">
+      <section className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-8">
         <div className="bg-white/50 backdrop-blur rounded-[2rem] border border-white/40 p-6 md:p-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-6 text-center">
             <div className="space-y-2">
@@ -959,7 +973,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════ AI SIKOBAE CONSULTATION SECTION ══════════ */}
-      <section className="max-w-6xl mx-auto px-4 md:px-16 py-12 md:py-16">
+      <section className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-12 md:py-16">
         <div className="glass-panel rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-12 flex flex-col lg:flex-row gap-8 md:gap-10 items-center">
           <div className="lg:w-1/2 text-center lg:text-left">
             <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full text-xs md:text-sm mb-4 font-semibold">
@@ -1049,7 +1063,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════ TESTIMONIALS SECTION ══════════ */}
-      <section id="testimonials" className="max-w-6xl mx-auto px-4 md:px-16 py-8">
+      <section id="testimonials" className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-8">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-display font-extrabold text-on-surface">{siteSettings.testimonialsTitle}</h2>
           <p className="text-on-surface-variant mt-1 text-sm">{siteSettings.testimonialsSubtitle}</p>
@@ -1073,7 +1087,7 @@ export default function LandingPage() {
       </section>
 
       {/* ══════════ CTA + CONTACT ══════════ */}
-      <section id="contact" className="max-w-6xl mx-auto px-4 md:px-16 py-16 z-10">
+      <section id="contact" className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 py-16 z-10">
         <div className="bg-gradient-to-br from-primary to-secondary rounded-[3rem] p-10 md:p-16 text-center relative overflow-hidden shadow-2xl mb-12 group">
           <div className="absolute -top-20 -right-20 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-120 transition duration-700"></div>
           <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:scale-120 transition duration-700"></div>
@@ -1129,7 +1143,7 @@ export default function LandingPage() {
 
       {/* ══════════ FOOTER ══════════ */}
       <footer className="bg-[#f2f3fb] border-t border-[#c1c7d3]/40 py-12 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 md:px-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-on-surface">
+        <div className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-on-surface">
           <div>
             <div className="flex items-center gap-2 text-primary font-extrabold text-lg mb-2">
               <span className="text-xl">✈️</span> JokiTugas Sikobae

@@ -6,6 +6,7 @@ import { GoogleGenAI } from "@google/genai";
 import { createServer as createViteServer } from "vite";
 import http from "http";
 import { WebSocketServer, WebSocket } from "ws";
+import compression from "compression";
 
 // Load environment variables
 dotenv.config();
@@ -89,6 +90,9 @@ function broadcastAdminNotification(title: string, description: string, session:
     }
   });
 }
+
+// Enable gzip compression
+app.use(compression());
 
 // Body Parsers
 app.use(express.json());
@@ -1580,11 +1584,22 @@ async function startServer() {
       console.log("[SERVER] Vite dev server middleware mounted successfully.");
     } else {
       const distPath = path.join(process.cwd(), "dist");
-      app.use(express.static(distPath));
+      // Serve compiled bundles and static assets with efficient cache-control patterns
+      app.use(express.static(distPath, {
+        maxAge: "1d",
+        etag: true,
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith(".html")) {
+            res.setHeader("Cache-Control", "no-cache");
+          } else {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          }
+        }
+      }));
       app.get("*", (req, res) => {
         res.sendFile(path.join(distPath, "index.html"));
       });
-      console.log("[SERVER] Production static files path set.");
+      console.log("[SERVER] Production static files path set with smart caching headers.");
     }
   } catch (err) {
     console.error("[SERVER] Error during Vite server initialization:", err);

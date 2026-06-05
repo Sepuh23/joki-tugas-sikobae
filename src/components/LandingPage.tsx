@@ -951,8 +951,7 @@ export default function LandingPage() {
         
         <motion.div 
           initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-20px" }}
+          animate="show"
           variants={{
             hidden: { opacity: 0 },
             show: {
@@ -1210,33 +1209,46 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto">
-          <a href="https://wa.me/6281234567890" target="_blank" referrerPolicy="no-referrer" className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group">
+          <a 
+            href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+            target="_blank" 
+            referrerPolicy="no-referrer" 
+            className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group"
+          >
             <div className="w-11 h-11 rounded-full bg-green-100 text-green-600 flex items-center justify-center group-hover:scale-110 transition">
               <span className="material-symbols-outlined">chat</span>
             </div>
             <div>
               <p className="font-semibold text-on-surface">WhatsApp CS</p>
-              <p className="text-sm text-on-surface-variant">0812-3456-7890</p>
+              <p className="text-sm text-on-surface-variant">{siteSettings.whatsapp}</p>
             </div>
           </a>
           
-          <a href="#" className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group">
+          <a 
+            href={`https://instagram.com/${siteSettings.instagram.replace(/^@/, "")}`} 
+            target="_blank" 
+            referrerPolicy="no-referrer" 
+            className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group"
+          >
             <div className="w-11 h-11 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center group-hover:scale-110 transition">
               <span className="material-symbols-outlined">photo_camera</span>
             </div>
             <div>
               <p className="font-semibold text-on-surface">Instagram</p>
-              <p className="text-sm text-on-surface-variant">@jokitugas.sikobae</p>
+              <p className="text-sm text-on-surface-variant">@{siteSettings.instagram.replace(/^@/, "")}</p>
             </div>
           </a>
 
-          <a href="mailto:halo@sikobae.com" className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group">
+          <a 
+            href={`mailto:${siteSettings.email}`} 
+            className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group"
+          >
             <div className="w-11 h-11 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center group-hover:scale-110 transition">
               <span className="material-symbols-outlined">mail</span>
             </div>
             <div>
               <p className="font-semibold text-on-surface">E-Mail</p>
-              <p className="text-sm text-on-surface-variant">halo@sikobae.com</p>
+              <p className="text-sm text-on-surface-variant font-sans">{siteSettings.email}</p>
             </div>
           </a>
         </div>
@@ -1247,10 +1259,10 @@ export default function LandingPage() {
         <div className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-on-surface">
           <div>
             <div className="flex items-center gap-2 text-primary font-extrabold text-lg mb-2">
-              <span className="text-xl">✈️</span> JokiTugas Sikobae
+              <span className="text-xl">✈️</span> {siteSettings.websiteName}
             </div>
             <p className="text-sm text-on-surface-variant">Solusi akademik terpercaya untuk kesuksesan belajar mahasiswa.</p>
-            <p className="text-xs text-on-surface-variant mt-4">© 2026 JokiTugas Sikobae. All rights reserved.</p>
+            <p className="text-xs text-on-surface-variant mt-4">© 2026 {siteSettings.websiteName}. All rights reserved.</p>
             <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400 font-mono">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
               <span>Status: {siteSettings.lastCommit !== "Never Synced" ? "Synced" : "Draft Mode"}</span>

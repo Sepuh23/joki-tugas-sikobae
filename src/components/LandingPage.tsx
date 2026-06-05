@@ -1805,7 +1805,7 @@ export default function LandingPage() {
                 <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-bounce">
                   <span className="material-symbols-outlined text-green-700 text-3xl">check_circle</span>
                 </div>
-                <h4 className="font-bold text-[#1b5e20] text-lg">Berhasil Dipublikasikan!</h4>
+                <h4 className={`font-bold text-lg ${landingTheme === "light" ? "text-[#1b5e20]" : "text-green-400"}`}>Berhasil Dipublikasikan!</h4>
                 <p className="text-xs text-slate-600 mt-2">
                   Terima kasih banyak! Testimoni Anda telah dipublikasikan secara instan dan dapat dilihat langsung di beranda Sikobae.
                 </p>

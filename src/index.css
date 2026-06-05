@@ -448,8 +448,15 @@ section {
 
 .admin-dashboard .text-on-surface,
 .admin-dashboard .text-slate-900,
+.admin-dashboard .text-slate-850,
+.admin-dashboard .text-slate-800,
+.admin-dashboard .text-slate-700,
 .admin-dashboard .text-gray-900,
-.admin-dashboard span.text-slate-900 {
+.admin-dashboard .text-gray-800,
+.admin-dashboard .text-gray-700,
+.admin-dashboard span.text-slate-900,
+.admin-dashboard span.text-slate-800,
+.admin-dashboard span.text-slate-700 {
   color: var(--theme-text) !important;
 }
 
@@ -457,12 +464,17 @@ section {
 .admin-dashboard .text-outline,
 .admin-dashboard span.text-outline,
 .admin-dashboard p.text-on-surface-variant,
+.admin-dashboard .text-slate-650,
+.admin-dashboard .text-slate-600,
 .admin-dashboard .text-slate-500,
 .admin-dashboard .text-slate-400,
 .admin-dashboard .text-zinc-400,
 .admin-dashboard .text-slate-300,
+.admin-dashboard .text-gray-650,
+.admin-dashboard .text-gray-600,
 .admin-dashboard .text-gray-500,
-.admin-dashboard span.text-slate-500 {
+.admin-dashboard span.text-slate-500,
+.admin-dashboard span.text-slate-600 {
   color: var(--theme-text-secondary) !important; /* Secondary text */
 }
 
@@ -910,13 +922,17 @@ section {
   background-color: rgba(23, 37, 84, 0.95) !important;
 }
 
+.landing-dark .text-slate-900,
+.landing-dark .text-slate-850,
 .landing-dark .text-slate-800,
 .landing-dark .text-slate-700 {
   color: #FFFFFF !important;
 }
 
-.landing-dark .text-slate-400,
-.landing-dark .text-slate-500 {
+.landing-dark .text-slate-650,
+.landing-dark .text-slate-600,
+.landing-dark .text-slate-500,
+.landing-dark .text-slate-400 {
   color: #CBD5E1 !important;
 }
 

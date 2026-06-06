@@ -103,3 +103,32 @@ export interface Service {
   maxPrice?: number;
 }
 
+export interface AuditLog {
+  id: string;
+  userName: string;
+  userEmail: string;
+  userRole: string;
+  actionType: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'SETTINGS CHANGE';
+  targetObject: string;
+  description: string;
+  ipAddress: string;
+  deviceInfo: string;
+  severity: 'Low' | 'Medium' | 'High';
+  timestamp: string;
+}
+
+export interface ErrorLog {
+  id: string;
+  errorName: string;
+  message: string;
+  origin: 'Frontend' | 'Backend';
+  occurrences: number;
+  affectedUsers: number;
+  severity: 'Fatal' | 'Error' | 'Warning';
+  status: 'Active' | 'Resolving' | 'Resolved';
+  stackTrace: string;
+  urlPath?: string;
+  timestamp: string;
+}
+
+

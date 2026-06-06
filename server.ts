@@ -422,7 +422,230 @@ let activityLogs = [
   { id: "act-5", title: "System", description: "Weekly analytics compiled", ago: "5 hours ago", type: "system" }
 ];
 
+let auditLogs = [
+  {
+    id: "AUD-1001",
+    userName: "Farel Ahmad",
+    userEmail: "ahmadfarel272@gmail.com",
+    userRole: "Super Admin",
+    actionType: "LOGIN",
+    targetObject: "Authentication",
+    description: "Super Admin successfully authenticated from IP 139.192.12.54",
+    ipAddress: "139.192.12.54",
+    deviceInfo: "Chrome 124.0.0 / macOS Enterprise",
+    severity: "Low",
+    timestamp: new Date(Date.now() - 5 * 60 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1002",
+    userName: "Admin Operasional",
+    userEmail: "admin@sikobae.com",
+    userRole: "Admin",
+    actionType: "UPDATE",
+    targetObject: "Order #ORD-1205",
+    description: "Changed order status from 'Pending' to 'In Progress'",
+    ipAddress: "180.252.19.112",
+    deviceInfo: "Safari 17.4 / iOS Device",
+    severity: "Low",
+    timestamp: new Date(Date.now() - 42 * 60 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1003",
+    userName: "Farel Ahmad",
+    userEmail: "ahmadfarel272@gmail.com",
+    userRole: "Super Admin",
+    actionType: "SETTINGS CHANGE",
+    targetObject: "AI Settings",
+    description: "Updated AI System Prompt guidelines and temperature values to 0.7",
+    ipAddress: "139.192.12.54",
+    deviceInfo: "Chrome 124.0.0 / macOS Enterprise",
+    severity: "Medium",
+    timestamp: new Date(Date.now() - 2 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1004",
+    userName: "Farel Ahmad",
+    userEmail: "ahmadfarel272@gmail.com",
+    userRole: "Super Admin",
+    actionType: "DELETE",
+    targetObject: "User ID #ADM-006",
+    description: "Permanently deleted user 'rudi.h@gmail.com' and revoked privileges",
+    ipAddress: "139.192.12.54",
+    deviceInfo: "Chrome 124.0.0 / macOS Enterprise",
+    severity: "High",
+    timestamp: new Date(Date.now() - 5 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1005",
+    userName: "Admin Operasional",
+    userEmail: "admin@sikobae.com",
+    userRole: "Admin",
+    actionType: "CREATE",
+    targetObject: "Services Management",
+    description: "Created new service item 'Analisis Data SPSS & R' with custom pricing criteria",
+    ipAddress: "180.252.19.112",
+    deviceInfo: "Edge 123.0.0 / Windows Professional",
+    severity: "Low",
+    timestamp: new Date(Date.now() - 12 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1006",
+    userName: "CS Sinta",
+    userEmail: "sinta@sikobae.com",
+    userRole: "Customer Service",
+    actionType: "LOGIN",
+    targetObject: "Authentication",
+    description: "Customer Service agent logged in successfully from mobile browser",
+    ipAddress: "114.125.42.18",
+    deviceInfo: "Firefox 125.0 / Android Mobile",
+    severity: "Low",
+    timestamp: new Date(Date.now() - 24 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1007",
+    userName: "Tim IT",
+    userEmail: "it@sikobae.com",
+    userRole: "IT Support",
+    actionType: "SETTINGS CHANGE",
+    targetObject: "Platform Settings",
+    description: "Registered third-party Midtrans webhook endpoint verification key",
+    ipAddress: "103.111.90.3",
+    deviceInfo: "Insomnia REST Client / Linux Desktop",
+    severity: "Medium",
+    timestamp: new Date(Date.now() - 36 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "AUD-1008",
+    userName: "Admin Operasional",
+    userEmail: "admin@sikobae.com",
+    userRole: "Admin",
+    actionType: "UPDATE",
+    targetObject: "Role System",
+    description: "Modified permissions schema for role 'Customer Service'",
+    ipAddress: "180.252.19.112",
+    deviceInfo: "Edge 123.0.0 / Windows Professional",
+    severity: "Medium",
+    timestamp: new Date(Date.now() - 48 * 3600 * 1000).toISOString()
+  }
+];
+
+let errorLogs = [
+  {
+    id: "ERR-1001",
+    errorName: "TypeError",
+    message: "Cannot read properties of undefined (reading 'split')",
+    origin: "Frontend",
+    occurrences: 45,
+    affectedUsers: 14,
+    severity: "Error",
+    status: "Active",
+    stackTrace: "TypeError: Cannot read properties of undefined (reading 'split')\n  at ChatCenter.tsx:425:40\n  at Array.map (<anonymous>)\n  at ChatCenter (src/components/ChatCenter.tsx:425:21)\n  at renderWithHooks (node_modules/react-dom/cjs/react-dom.development.js:16175:18)\n  at mountIndeterminateComponent (node_modules/react-dom/cjs/react-dom.development.js:20013:13)",
+    urlPath: "/dashboard/chat",
+    timestamp: new Date(Date.now() - 15 * 60 * 1000).toISOString()
+  },
+  {
+    id: "ERR-1002",
+    errorName: "SocketException",
+    message: "Websocket connection reset by peer (broken pipeline)",
+    origin: "Backend",
+    occurrences: 128,
+    affectedUsers: 12,
+    severity: "Warning",
+    status: "Active",
+    stackTrace: "SocketException: Connection reset by peer\n  at Socket.write (node:net:450:23)\n  at ws.send (node_modules/ws/lib/websocket.js:358:18)\n  at broadcastToAdmins (server.ts:1310:14)\n  at server.ts:1335:10\n  at processTicksAndRejections (node:internal/process/task_queues:95:5)",
+    urlPath: "/api/chats/ws",
+    timestamp: new Date(Date.now() - 1.2 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "ERR-1003",
+    errorName: "FetchError",
+    message: "Failed to fetch /api/analytics - Gateway Timeout 504",
+    origin: "Frontend",
+    occurrences: 8,
+    affectedUsers: 4,
+    severity: "Error",
+    status: "Resolving",
+    stackTrace: "TypeError: Failed to fetch\n  at fetchAnalytics (src/components/AnalyticsView.tsx:32:15)\n  at useEffect (src/components/AnalyticsView.tsx:45:9)\n  at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)",
+    urlPath: "/api/analytics",
+    timestamp: new Date(Date.now() - 4 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "ERR-1004",
+    errorName: "OpenAIError",
+    message: "API Key is invalid or rate limit exceeded",
+    origin: "Backend",
+    occurrences: 14,
+    affectedUsers: 1,
+    severity: "Fatal",
+    status: "Active",
+    stackTrace: "OpenAIError: API connection failed: Incorrect API key provided\n  at OpenAI.makeRequest (node_modules/openai/core.js:231:15)\n  at OpenAI.chat.completions.create (node_modules/openai/resources/chat/completions.js:29:15)\n  at server.ts:1492:28\n  at processTicksAndRejections (node:internal/process/task_queues:95:5)",
+    urlPath: "/api/chats/:id/ai-reply",
+    timestamp: new Date(Date.now() - 10 * 3600 * 1000).toISOString()
+  },
+  {
+    id: "ERR-1005",
+    errorName: "PayloadTooLargeError",
+    message: "Testimonial avatar upload size exceeded limit of 2MB",
+    origin: "Backend",
+    occurrences: 3,
+    affectedUsers: 2,
+    severity: "Warning",
+    status: "Resolved",
+    stackTrace: "PayloadTooLargeError: request entity too large\n  at read (node_modules/raw-body/index.js:196:15)\n  at getRawBody (node_modules/raw-body/index.js:106:5)\n  at read (node_modules/body-parser/lib/read.js:77:3)\n  at jsonParser (node_modules/body-parser/lib/types/json.js:135:5)\n  at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)\n  at trim_prefix (node_modules/express/lib/router/index.js:328:13)",
+    urlPath: "/api/testimonials",
+    timestamp: new Date(Date.now() - 18 * 3600 * 1000).toISOString()
+  }
+];
+
 let visitorCount = 1254;
+
+function logAuditAction(userName: string, userEmail: string, userRole: string, actionType: 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'SETTINGS CHANGE', targetObject: string, description: string, ipAddress: string = "127.0.0.1", severity: 'Low' | 'Medium' | 'High' = 'Low') {
+  const newLog = {
+    id: `AUD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    userName: userName || "System Admin",
+    userEmail: userEmail || "admin@sikobae.com",
+    userRole: userRole || "Super Admin",
+    actionType,
+    targetObject,
+    description,
+    ipAddress: ipAddress || "127.0.0.1",
+    deviceInfo: "Chrome 124.0.0 / macOS (Simulated Live Interaction)",
+    severity,
+    timestamp: new Date().toISOString()
+  };
+  auditLogs.unshift(newLog);
+  if (auditLogs.length > 1000) {
+    auditLogs = auditLogs.slice(0, 1000);
+  }
+  saveData();
+}
+
+function logErrorOccurrence(errorName: string, message: string, origin: 'Frontend' | 'Backend', stackTrace: string, urlPath: string = "", severity: 'Fatal' | 'Error' | 'Warning' = 'Error') {
+  const existing = errorLogs.find(e => e.errorName === errorName && e.message === message);
+  if (existing) {
+    existing.occurrences += 1;
+    existing.timestamp = new Date().toISOString();
+  } else {
+    const newErr = {
+      id: `ERR-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      errorName,
+      message,
+      origin,
+      occurrences: 1,
+      affectedUsers: 1,
+      severity,
+      status: "Active" as any,
+      stackTrace,
+      urlPath,
+      timestamp: new Date().toISOString()
+    };
+    errorLogs.unshift(newErr);
+  }
+  if (errorLogs.length > 500) {
+    errorLogs = errorLogs.slice(0, 500);
+  }
+  saveData();
+}
 
 // ════════════ PERSISTENCE ENGINE (LOCAL JSON STORAGE) ════════════
 const STORE_PATH = path.join(process.cwd(), "data-store.json");
@@ -440,6 +663,8 @@ function loadData() {
       if (parsed.services) services = parsed.services;
       if (parsed.chatSessions) chatSessions = parsed.chatSessions;
       if (parsed.activityLogs) activityLogs = parsed.activityLogs;
+      if (parsed.auditLogs) auditLogs = parsed.auditLogs;
+      if (parsed.errorLogs) errorLogs = parsed.errorLogs;
       console.log("[STORAGE] Successfully loaded dynamic state from data-store.json");
     } else {
       console.log("[STORAGE] No data-store.json found, using defaults");
@@ -460,7 +685,9 @@ function saveData() {
       testimonials,
       services,
       chatSessions,
-      activityLogs
+      activityLogs,
+      auditLogs,
+      errorLogs
     };
     fs.writeFileSync(STORE_PATH, JSON.stringify(dataToWrite, null, 2), "utf-8");
     console.log("[STORAGE] State saved to data-store.json");
@@ -579,14 +806,18 @@ app.post("/api/auth/login", (req, res) => {
 
   const user = users.find(u => u.username.toLowerCase() === username.toLowerCase().trim());
   if (!user) {
+    logAuditAction("Anonymous", `${username}@unresolved.com`, "None", "LOGIN", "Authentication Failed", `Failed login attempt for unknown ID: '${username}'`, "127.0.0.1", "Medium");
     return res.status(401).json({ error: "Kredensial salah! ID Admin tidak ditemukan." });
   }
 
   if (user.password !== password) {
+    logErrorOccurrence("AuthError", `Incorrect password attempt for user: ${user.username}`, "Backend", "AuthError: Incorrect password\n  at server.ts:auth/login", "/api/auth/login", "Warning");
+    logAuditAction("Anonymous", user.email, user.role, "LOGIN", "Authentication Failed", `Failed login attempt for account ${user.username}: Incorrect password`, "127.0.0.1", "Medium");
     return res.status(401).json({ error: "Sandi salah! Cek kembali sandi Anda." });
   }
 
   if (user.status !== "active") {
+    logAuditAction(user.name, user.email, user.role, "LOGIN", "Authentication Failed", `Failed login attempt: Account status is inactive or locked`, "127.0.0.1", "Medium");
     return res.status(403).json({ error: "Status Akun Terkunci! Akun Anda telah dinonaktifkan oleh administrator utama sistem ini." });
   }
 
@@ -606,6 +837,8 @@ app.post("/api/auth/login", (req, res) => {
     type: "user"
   });
 
+  logAuditAction(user.name, user.email, user.role, "LOGIN", "Authentication", `Admin user successfully authenticated and connected to system panel`, "127.0.0.1", "Low");
+
   const { password: _, ...safeUser } = user;
   res.json({ user: safeUser });
 });
@@ -620,6 +853,8 @@ app.post("/api/auth/logout", (req, res) => {
       ago: "Just now",
       type: "user"
     });
+    const foundUser = users.find(u => u.name === name) || { email: "admin@sikobae.com", role: role || "Admin" };
+    logAuditAction(name, foundUser.email, foundUser.role, "LOGIN", "Authentication", `Admin logged out and terminated standard session`, "127.0.0.1", "Low");
   }
   res.json({ success: true });
 });
@@ -1570,6 +1805,129 @@ Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊
   broadcastSessionUpdate(session);
 
   res.json({ session, flagHandoff: false });
+});
+
+// ════════════ AUDIT LOGS ENDPOINTS ════════════
+app.get("/api/audit-logs", (req, res) => {
+  res.json(auditLogs);
+});
+
+// Clear logs older than X days
+app.post("/api/audit-logs/clear", (req, res) => {
+  const { days } = req.body;
+  if (days === undefined) {
+    return res.status(400).json({ error: "Missing parameter: days is required" });
+  }
+
+  const thresholdDate = new Date();
+  thresholdDate.setDate(thresholdDate.getDate() - parseInt(days));
+
+  const initialCount = auditLogs.length;
+  auditLogs = auditLogs.filter(log => new Date(log.timestamp) >= thresholdDate);
+  const clearedCount = initialCount - auditLogs.length;
+
+  logAuditAction(
+    "System Admin",
+    "admin@sikobae.com",
+    "Super Admin",
+    "DELETE",
+    "Audit Logs System",
+    `Purged ${clearedCount} audit log entries older than ${days} days`
+  );
+
+  res.json({ success: true, clearedCount, remainingCount: auditLogs.length, auditLogs });
+});
+
+// Export CSV endpoint
+app.get("/api/audit-logs/export-csv", (req, res) => {
+  let csv = "ID,User,Email,Role,Action Type,Target Object,Description,IP Address,Timestamp\n";
+  auditLogs.forEach(l => {
+    const row = [
+      l.id,
+      `"${l.userName.replace(/"/g, '""')}"`,
+      `"${l.userEmail.replace(/"/g, '""')}"`,
+      `"${l.userRole.replace(/"/g, '""')}"`,
+      l.actionType,
+      `"${l.targetObject.replace(/"/g, '""')}"`,
+      `"${l.description.replace(/"/g, '""')}"`,
+      l.ipAddress,
+      l.timestamp
+    ].join(",");
+    csv += row + "\n";
+  });
+  res.setHeader("Content-Type", "text/csv");
+  res.setHeader("Content-Disposition", "attachment; filename=audit-logs.csv");
+  res.status(200).send(csv);
+});
+
+
+// ════════════ ERROR MONITORING ENDPOINTS ════════════
+app.get("/api/error-logs", (req, res) => {
+  res.json(errorLogs);
+});
+
+// Update error status
+app.put("/api/error-logs/:id/status", (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body; // 'Active' | 'Resolving' | 'Resolved'
+  
+  const errorLog = errorLogs.find(e => e.id === id);
+  if (!errorLog) {
+    return res.status(404).json({ error: "Error record not found" });
+  }
+
+  const oldStatus = errorLog.status;
+  errorLog.status = status;
+
+  logAuditAction(
+    "System Admin",
+    "admin@sikobae.com",
+    "Super Admin",
+    "UPDATE",
+    `Error Ticket #${id}`,
+    `Updated status of error '${errorLog.errorName}' from '${oldStatus}' to '${status}'`,
+    "127.0.0.1",
+    "Medium"
+  );
+
+  res.json({ success: true, errorLog, errorLogs });
+});
+
+// Clear all resolved errors
+app.post("/api/error-logs/clear-resolved", (req, res) => {
+  const initialCount = errorLogs.length;
+  errorLogs = errorLogs.filter(e => e.status !== "Resolved");
+  const clearedCount = initialCount - errorLogs.length;
+
+  logAuditAction(
+    "System Admin",
+    "admin@sikobae.com",
+    "Super Admin",
+    "DELETE",
+    "Error Monitoring System",
+    `Cleared ${clearedCount} resolved error tickets from tracking buffer`
+  );
+
+  res.json({ success: true, clearedCount, errorLogs });
+});
+
+// Report / Register a new error from Frontend or external components
+app.post("/api/error-logs", (req, res) => {
+  const { errorName, message, stackTrace, urlPath, severity } = req.body;
+  if (!errorName || !message) {
+    return res.status(400).json({ error: "Missing required error fields (errorName and message)" });
+  }
+
+  logErrorOccurrence(
+    errorName,
+    message,
+    "Frontend",
+    stackTrace || "No trace provided.",
+    urlPath || "",
+    severity || "Error"
+  );
+
+  res.json({ success: true, errorLogs });
 });
 
 // Vite & Static file handler

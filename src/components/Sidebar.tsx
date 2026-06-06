@@ -31,6 +31,8 @@ export default function Sidebar({
     { id: "chat", label: "Chat Center", symbol: "forum", badge: notifyCount, permissionKey: "chat" },
     { id: "ai_settings", label: "AI Settings", symbol: "smart_toy", permissionKey: "ai_settings" },
     { id: "analytics", label: "Analytics", symbol: "trending_up", permissionKey: "analytics" },
+    { id: "audit_logs", label: "Audit Logs", symbol: "page_control", permissionKey: "audit_logs" },
+    { id: "error_monitoring", label: "Error Monitoring", symbol: "monitor_heart", permissionKey: "error_monitoring" },
     { id: "settings", label: userRole === "Content Manager" ? "Landing Page" : "Settings", symbol: userRole === "Content Manager" ? "palette" : "settings", permissionKey: "settings" },
   ];
 

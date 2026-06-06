@@ -13,6 +13,8 @@ import AnalyticsView from "./components/AnalyticsView";
 import PlatformSettings from "./components/PlatformSettings";
 import AccessDenied from "./components/AccessDenied";
 import RoleManagement from "./components/RoleManagement";
+import AuditLogs from "./components/AuditLogs";
+import ErrorMonitoring from "./components/ErrorMonitoring";
 import { ChatSession, AdminUser } from "./types";
 
 // Dynamic view security matrix mapping modules to authorization roles
@@ -90,7 +92,65 @@ export default function App() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, [currentUser]);
 
-  const userPermissions = activeRoleData?.permissions || {
+  // Sentry-style real-time unhandled exception telemetry collection
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      // Avoid reporting noise such as dev hot-module reload websocket issues 
+      if (
+        event.message?.includes("websocket") || 
+        event.message?.includes("HMR") || 
+        event.filename?.includes("vite") || 
+        !event.message
+      ) {
+        return;
+      }
+
+      fetch("/api/error-logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          errorName: event.error?.name || "UncaughtError",
+          message: event.message,
+          stackTrace: event.error?.stack || `at ${event.filename || "unknown"}:${event.lineno || 0}:${event.colno || 0}`,
+          urlPath: window.location.pathname + window.location.hash,
+          severity: "Error"
+        })
+      }).catch(() => {});
+    };
+
+    const handleRejection = (event: PromiseRejectionEvent) => {
+      const reason = event.reason;
+      const errorMsg = reason instanceof Error ? reason.message : String(reason);
+      const errorName = reason instanceof Error ? reason.name : "UnhandledRejection";
+      const stackTrace = reason instanceof Error ? reason.stack : "Promise rejected with reason: " + String(reason);
+
+      if (errorMsg?.includes("websocket") || errorMsg?.includes("HMR") || !errorMsg) {
+        return;
+      }
+
+      fetch("/api/error-logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          errorName,
+          message: errorMsg,
+          stackTrace,
+          urlPath: window.location.pathname + window.location.hash,
+          severity: "Error"
+        })
+      }).catch(() => {});
+    };
+
+    window.addEventListener("error", handleError);
+    window.addEventListener("unhandledrejection", handleRejection);
+
+    return () => {
+      window.removeEventListener("error", handleError);
+      window.removeEventListener("unhandledrejection", handleRejection);
+    };
+  }, []);
+
+  const rawPermissions = activeRoleData?.permissions || {
     dashboard: currentUser?.role === "Super Admin" || currentUser?.role === "Admin",
     users: currentUser?.role === "Super Admin",
     manage_roles: currentUser?.role === "Super Admin",
@@ -101,6 +161,13 @@ export default function App() {
     ai_settings: currentUser?.role === "Super Admin",
     analytics: ["Super Admin", "Admin", "Customer Service"].includes(currentUser?.role || ""),
     settings: ["Super Admin", "Content Manager"].includes(currentUser?.role || ""),
+    view_logs: ["Super Admin", "Admin", "IT Support"].includes(currentUser?.role || ""),
+  };
+
+  const userPermissions = {
+    ...rawPermissions,
+    audit_logs: rawPermissions.view_logs ?? ["Super Admin", "Admin", "IT Support"].includes(currentUser?.role || ""),
+    error_monitoring: rawPermissions.view_logs ?? ["Super Admin", "Admin", "IT Support"].includes(currentUser?.role || ""),
   };
 
   const isAdminLoggedIn = !!currentUser;
@@ -154,7 +221,7 @@ export default function App() {
 
     // Initial permissions map calculation to guide view router redirection
     const initialPerms = user.role.toLowerCase() === "super admin" 
-      ? { dashboard: true } 
+      ? { dashboard: true, audit_logs: true, error_monitoring: true } 
       : {
           dashboard: ["super admin", "admin"].includes(user.role.toLowerCase()),
           users: ["super admin"].includes(user.role.toLowerCase()),
@@ -166,6 +233,8 @@ export default function App() {
           ai_settings: ["super admin"].includes(user.role.toLowerCase()),
           analytics: ["super admin", "admin", "customer service"].includes(user.role.toLowerCase()),
           settings: ["super admin", "content manager"].includes(user.role.toLowerCase()),
+          audit_logs: ["super admin", "admin", "it support"].includes(user.role.toLowerCase()),
+          error_monitoring: ["super admin", "admin", "it support"].includes(user.role.toLowerCase()),
         };
 
     const targetView = getFirstAllowedView(initialPerms);
@@ -229,6 +298,9 @@ export default function App() {
   // Authorize modules access dynamically via checkbox attributes matrix!
   let isViewAllowed = true;
   if (currentView === "dashboard") isViewAllowed = !!userPermissions.dashboard;
+  // Handle log metrics
+  else if (currentView === "audit_logs") isViewAllowed = !!userPermissions.audit_logs;
+  else if (currentView === "error_monitoring") isViewAllowed = !!userPermissions.error_monitoring;
   else if (currentView === "users") isViewAllowed = !!userPermissions.users;
   else if (currentView === "role_management") isViewAllowed = !!userPermissions.manage_roles;
   else if (currentView === "services") isViewAllowed = !!userPermissions.services;
@@ -282,6 +354,8 @@ export default function App() {
           ) : (
             <>
               {currentView === "dashboard" && <DashboardOverview searchQuery={searchQuery} />}
+              {currentView === "audit_logs" && <AuditLogs />}
+              {currentView === "error_monitoring" && <ErrorMonitoring />}
               {currentView === "users" && <UserManagement searchQuery={searchQuery} />}
               {currentView === "role_management" && <RoleManagement searchQuery={searchQuery} />}
               {currentView === "testimonials" && <TestimonialManagement searchQuery={searchQuery} />}

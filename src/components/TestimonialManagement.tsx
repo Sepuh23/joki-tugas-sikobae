@@ -244,7 +244,7 @@ export default function TestimonialManagement({ searchQuery }: { searchQuery: st
                     />
                   ) : (
                     <div className="w-11 h-11 rounded-full bg-slate-100 border border-slate-200 text-on-surface-variant shrink-0 flex items-center justify-center font-bold text-sm">
-                      {t.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
+                      {(t.name || "Klien").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                     </div>
                   )}
                   
@@ -456,7 +456,7 @@ export default function TestimonialManagement({ searchQuery }: { searchQuery: st
 
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-full bg-[#d4e3ff] flex items-center justify-center font-bold text-xs text-primary shadow-xs">
-                    {name ? name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase() : "BS"}
+                    {(name || "Klien").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                   </div>
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-on-surface">{name || "Budi Santoso"}</span>

@@ -31,10 +31,12 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
   }, []);
 
   // Filter activities based on search query
-  const filteredActivities = activities.filter(act => 
-    act.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    act.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredActivities = activities.filter(act => {
+    const title = act?.title || "";
+    const description = act?.description || "";
+    return title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+           description.toLowerCase().includes(searchQuery.toLowerCase());
+  });
 
   return (
     <div className="flex flex-col gap-6 w-full animate-fade-in font-sans text-left">
@@ -80,7 +82,7 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
           <div className="relative z-10">
             <h3 className="text-[11px] text-on-surface-variant font-bold leading-none">Total Visitors</h3>
             <p className="text-2xl font-display font-extrabold text-on-surface mt-1.5">
-              {stats.totalVisitors.toLocaleString("id")}
+              {(stats?.totalVisitors || 0).toLocaleString("id")}
             </p>
           </div>
           <div className="mt-4 h-6 w-full opacity-60">
@@ -104,7 +106,7 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
           <div className="relative z-10">
             <h3 className="text-[11px] text-on-surface-variant font-bold leading-none">Total AI Chats</h3>
             <p className="text-2xl font-display font-extrabold text-on-surface mt-1.5">
-              {stats.totalAIConversations}
+              {stats?.totalAIConversations || 0}
             </p>
           </div>
           <div className="mt-4 h-6 w-full opacity-60">
@@ -128,7 +130,7 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
           <div className="relative z-10">
             <h3 className="text-[11px] text-on-surface-variant font-bold leading-none">Total Orders</h3>
             <p className="text-2xl font-display font-extrabold text-on-surface mt-1.5">
-              {stats.totalOrders}
+              {stats?.totalOrders || 0}
             </p>
           </div>
           <div className="mt-4 h-6 w-full opacity-60">
@@ -152,7 +154,7 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
           <div className="relative z-10">
             <h3 className="text-[11px] text-on-surface-variant font-bold leading-none">Total Testimonials</h3>
             <p className="text-2xl font-display font-extrabold text-on-surface mt-1.5">
-              {stats.totalTestimonials}
+              {stats?.totalTestimonials || 0}
             </p>
           </div>
           <div className="mt-4 h-6 w-full opacity-60">
@@ -176,7 +178,7 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
           <div className="relative z-10">
             <h3 className="text-[11px] text-on-surface-variant font-bold leading-none">Total Users</h3>
             <p className="text-2xl font-display font-extrabold text-on-surface mt-1.5">
-              {stats.totalUsers}
+              {stats?.totalUsers || 0}
             </p>
           </div>
           <div className="mt-4 h-6 w-full opacity-60">
@@ -238,7 +240,7 @@ export default function DashboardOverview({ searchQuery }: { searchQuery: string
                 <div className="w-full flex flex-col items-center gap-1.5 h-full justify-end">
                   <div className="w-full flex gap-1 items-end h-[100%]">
                     <div className="w-1/2 bg-primary/20 rounded-t-lg h-[80%] hover:bg-primary/30 transition"></div>
-                    <div className="w-1/2 bg-primary rounded-t-lg h-[100%] hover:bg-primary-hover" style={{ height: `${(stats.totalAIConversations / 1000) * 100}%` }}></div>
+                    <div className="w-1/2 bg-primary rounded-t-lg h-[100%] hover:bg-primary-hover" style={{ height: `${((stats?.totalAIConversations || 0) / 1000) * 100}%` }}></div>
                   </div>
                   <span className="text-[10px] text-outline">Week 4</span>
                 </div>

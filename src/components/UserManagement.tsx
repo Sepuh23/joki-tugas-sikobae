@@ -302,7 +302,7 @@ export default function UserManagement({ searchQuery }: { searchQuery: string })
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
-                          {usr.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                          {(usr.name || "User").split(/\s+/).filter(Boolean).map((w) => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                         </div>
                         <span className="font-semibold text-on-surface">{usr.name}</span>
                       </div>

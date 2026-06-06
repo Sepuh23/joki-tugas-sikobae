@@ -181,7 +181,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
         clearTimeout(reconnectTimeout);
       }
     };
-  }, [selectedSession?.id]);
+  }, []);
 
   useEffect(() => {
     loadSessions();
@@ -263,11 +263,13 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
 
   // Left side filters
   const filteredSessions = sessions.filter((s) => {
-    const matchesSearch = s.userName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          s.lastMessage.toLowerCase().includes(searchQuery.toLowerCase());
+    const sName = s?.userName || "";
+    const sMsg = s?.lastMessage || "";
+    const matchesSearch = sName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          sMsg.toLowerCase().includes(searchQuery.toLowerCase());
     
-    if (activeFilter === "waiting") return matchesSearch && s.status === "waiting_admin";
-    if (activeFilter === "ai") return matchesSearch && s.status === "ai_mode";
+    if (activeFilter === "waiting") return matchesSearch && s?.status === "waiting_admin";
+    if (activeFilter === "ai") return matchesSearch && s?.status === "ai_mode";
     return matchesSearch;
   });
 
@@ -422,7 +424,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
             <div className="p-4 md:p-5 border-b border-[#c1c7d3]/30 flex justify-between items-center bg-white/50 overflow-hidden shrink-0 select-none">
               <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
                 <div className="w-10 h-10 rounded-full bg-primary-container flex-shrink-0 flex items-center justify-center font-bold text-sm text-primary">
-                  {selectedSession.userName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
+                  {(selectedSession.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                 </div>
                 <div className="text-left min-w-0">
                   <h2 className="font-display font-extrabold text-sm text-primary leading-tight truncate">{selectedSession.userName}</h2>
@@ -473,7 +475,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
                   
                   {m.sender !== "admin" && m.sender !== "system" && (
                     <div className="w-8 h-8 rounded-full bg-[#ecedf5] text-on-surface-variant font-bold text-xs shrink-0 mt-1 flex items-center justify-center">
-                      {selectedSession.userName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
+                      {(selectedSession.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                     </div>
                   )}
 
@@ -506,7 +508,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
               {selectedSession.isUserTyping && (
                 <div className="flex gap-3 text-left justify-start">
                   <div className="w-8 h-8 rounded-full bg-slate-100 text-on-surface-variant font-bold text-xs shrink-0 mt-1 flex items-center justify-center">
-                    {selectedSession.userName.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
+                    {(selectedSession.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                   </div>
                   <div className="max-w-[70%] text-xs">
                     <div className="p-3 bg-slate-200/50 text-on-surface-variant italic rounded-2xl rounded-tl-sm animate-pulse border border-slate-200">

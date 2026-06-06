@@ -65,7 +65,7 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
                     />
                   ) : (
                     <div className="w-10 h-10 rounded-full bg-[#d0e4ff] flex items-center justify-center font-bold text-sm text-[#2b6193]">
-                      {t.name.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase()}
+                      {(t.name || "Klien").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                     </div>
                   )}
                 </div>

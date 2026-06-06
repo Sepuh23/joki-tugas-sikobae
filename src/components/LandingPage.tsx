@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, FormEvent } from "react";
 import { motion } from "motion/react";
 import { Testimonial, ChatSession, ChatMessage, Service } from "../types";
 import TestimonialCarousel from "./TestimonialCarousel";
+// @ts-ignore
+import heroIllustration from "../assets/images/academic_hero_1780732089022.png";
 
 export default function LandingPage() {
   // Ensure we start at the top of the page on initial load and suppress anchor jumps
@@ -736,6 +738,12 @@ export default function LandingPage() {
     }
   };
 
+  // Safe formatting helpers for site settings links to prevent startsWith/replace exceptions
+  const safeWhatsapp = siteSettings.whatsapp || "";
+  const safeInstagram = siteSettings.instagram || "";
+  const formattedWhatsapp = safeWhatsapp.startsWith("0") ? "62" + safeWhatsapp.slice(1) : safeWhatsapp;
+  const formattedInstagram = safeInstagram.replace(/^@/, "");
+
   return (
     <div className={`cloud-bg min-h-screen relative flex flex-col font-sans ${landingTheme === "light" ? "landing-light text-[#0F172A]" : "landing-dark text-white"}`}>
       
@@ -796,7 +804,7 @@ export default function LandingPage() {
             </a>
 
             <a 
-              href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+              href={`https://wa.me/${formattedWhatsapp}`} 
               target="_blank" 
               referrerPolicy="no-referrer"
               className="bg-gradient-to-r from-primary to-secondary text-white px-5 py-2 rounded-full text-sm font-semibold shadow-md hover:shadow-xl transition hover:scale-105 btn-glow"
@@ -860,7 +868,7 @@ export default function LandingPage() {
 
           <div className="mt-auto pb-10">
             <a 
-              href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+              href={`https://wa.me/${formattedWhatsapp}`} 
               target="_blank"
               referrerPolicy="no-referrer"
               className="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg"
@@ -889,7 +897,7 @@ export default function LandingPage() {
             
             <div className="flex flex-wrap gap-4 mt-10">
               <a 
-                href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+                href={`https://wa.me/${formattedWhatsapp}`} 
                 target="_blank"
                 referrerPolicy="no-referrer"
                 className="w-full sm:w-auto bg-gradient-to-r from-primary to-secondary text-white px-8 py-4 rounded-full text-base font-bold shadow-xl flex items-center justify-center gap-2 hover:scale-105 transition-all duration-300 btn-glow group"
@@ -918,7 +926,7 @@ export default function LandingPage() {
           <div className="relative w-full h-[300px] sm:h-[400px] lg:h-[500px] flex justify-center items-center order-2">
             <div className="absolute inset-0 bg-primary/5 rounded-full blur-[100px] -z-10 animate-pulse"></div>
             <img 
-              src="https://lh3.googleusercontent.com/aida/AP1WRLuy6q-sq35-2yFGGDGfarGtqCz6jTz66TWL1rHxCth7k0oHoiueudsav7LgmfuJskJDn6BxrxCjqNypa4U8rYD86dJ4KhRD4YH7ZhC4ip3LP-pMU--tLmkYOvgXBRTkSmWHsittAuCmfXp3mLoVC2TiqK1tIacvXLW_Bi9zUsZO6L6yh9ph-52LNs_blbFoC-Yja_7_sNwma2npcPzqUUOkGCWjgBGZ-Ztn9QFel5_LauByo6stW8yEvw"
+              src={heroIllustration}
               alt="Hero illustration of a smart academic student working seamlessly" 
               className="w-full h-full object-contain drop-shadow-2xl z-10 animate-float"
               decoding="async"
@@ -1199,7 +1207,7 @@ export default function LandingPage() {
             {siteSettings.ctaDescription}
           </p>
           <a 
-            href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+            href={`https://wa.me/${formattedWhatsapp}`} 
             target="_blank"
             referrerPolicy="no-referrer"
             className="inline-flex bg-white text-primary px-8 py-3.5 rounded-full text-sm font-bold shadow-lg items-center gap-2 hover:scale-105 transition duration-300 btn-glow relative z-10 cursor-pointer"
@@ -1210,7 +1218,7 @@ export default function LandingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto">
           <a 
-            href={`https://wa.me/${siteSettings.whatsapp.startsWith("0") ? "62" + siteSettings.whatsapp.slice(1) : siteSettings.whatsapp}`} 
+            href={`https://wa.me/${formattedWhatsapp}`} 
             target="_blank" 
             referrerPolicy="no-referrer" 
             className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group"
@@ -1225,7 +1233,7 @@ export default function LandingPage() {
           </a>
           
           <a 
-            href={`https://instagram.com/${siteSettings.instagram.replace(/^@/, "")}`} 
+            href={`https://instagram.com/${formattedInstagram}`} 
             target="_blank" 
             referrerPolicy="no-referrer" 
             className="glass-panel p-5 rounded-2xl flex items-center gap-4 hover:-translate-y-1 transition group"
@@ -1235,7 +1243,7 @@ export default function LandingPage() {
             </div>
             <div>
               <p className="font-semibold text-on-surface">Instagram</p>
-              <p className="text-sm text-on-surface-variant">@{siteSettings.instagram.replace(/^@/, "")}</p>
+              <p className="text-sm text-on-surface-variant">@{formattedInstagram}</p>
             </div>
           </a>
 

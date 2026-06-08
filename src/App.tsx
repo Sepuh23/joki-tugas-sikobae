@@ -96,10 +96,13 @@ export default function App() {
   useEffect(() => {
     const handleError = (event: ErrorEvent) => {
       // Avoid reporting noise such as dev hot-module reload websocket issues 
+      const msgLower = (event.message || "").toLowerCase();
+      const fileLower = (event.filename || "").toLowerCase();
       if (
-        event.message?.includes("websocket") || 
-        event.message?.includes("HMR") || 
-        event.filename?.includes("vite") || 
+        msgLower.includes("websocket") || 
+        msgLower.includes("hmr") || 
+        msgLower.includes("vite") ||
+        fileLower.includes("vite") || 
         !event.message
       ) {
         return;
@@ -124,7 +127,8 @@ export default function App() {
       const errorName = reason instanceof Error ? reason.name : "UnhandledRejection";
       const stackTrace = reason instanceof Error ? reason.stack : "Promise rejected with reason: " + String(reason);
 
-      if (errorMsg?.includes("websocket") || errorMsg?.includes("HMR") || !errorMsg) {
+      const msgLower = (errorMsg || "").toLowerCase();
+      if (msgLower.includes("websocket") || msgLower.includes("hmr") || msgLower.includes("vite") || !errorMsg) {
         return;
       }
 

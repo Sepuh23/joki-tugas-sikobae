@@ -1,0 +1,676 @@
+{
+  "users": [
+    {
+      "id": "ADM-001",
+      "name": "Super Administrator",
+      "username": "superadmin",
+      "email": "super@sikobae.com",
+      "password": "superadmin123",
+      "role": "Super Admin",
+      "status": "active",
+      "lastLogin": "04 Jun 2026 11:30",
+      "createdDate": "01 Jun 2026",
+      "changePasswordRequired": true
+    },
+    {
+      "id": "ADM-002",
+      "name": "Admin Operasional",
+      "username": "admin",
+      "email": "admin@sikobae.com",
+      "password": "admin123",
+      "role": "Admin",
+      "status": "active",
+      "lastLogin": "04 Jun 2026 11:25",
+      "createdDate": "01 Jun 2026",
+      "changePasswordRequired": true
+    },
+    {
+      "id": "ADM-003",
+      "name": "CS Sinta",
+      "username": "cs",
+      "email": "sinta@sikobae.com",
+      "password": "cs123",
+      "role": "Customer Service",
+      "status": "active",
+      "lastLogin": "04 Jun 2026 10:12",
+      "createdDate": "02 Jun 2026",
+      "changePasswordRequired": true
+    },
+    {
+      "id": "ADM-004",
+      "name": "Tim IT",
+      "username": "it",
+      "email": "it@sikobae.com",
+      "password": "it123",
+      "role": "IT Support",
+      "status": "active",
+      "lastLogin": "Never",
+      "createdDate": "03 Jun 2026",
+      "changePasswordRequired": true
+    },
+    {
+      "id": "ADM-005",
+      "name": "Content Manager",
+      "username": "content",
+      "email": "content@sikobae.com",
+      "password": "content123",
+      "role": "Content Manager",
+      "status": "active",
+      "lastLogin": "Never",
+      "createdDate": "04 Jun 2026",
+      "changePasswordRequired": true
+    }
+  ],
+  "roles": [
+    {
+      "name": "Super Admin",
+      "permissions": {
+        "dashboard": true,
+        "users": true,
+        "services": true,
+        "orders": true,
+        "testimonials": true,
+        "chat": true,
+        "ai_settings": true,
+        "analytics": true,
+        "settings": true,
+        "landing_page_editor": true,
+        "theme_manager": true,
+        "export_xlsx": true,
+        "view_logs": true,
+        "delete_data": true,
+        "manage_roles": true
+      }
+    },
+    {
+      "name": "Admin",
+      "permissions": {
+        "dashboard": true,
+        "users": false,
+        "services": true,
+        "orders": true,
+        "testimonials": true,
+        "chat": true,
+        "ai_settings": false,
+        "analytics": true,
+        "settings": false,
+        "landing_page_editor": false,
+        "theme_manager": false,
+        "export_xlsx": true,
+        "view_logs": true,
+        "delete_data": true,
+        "manage_roles": false
+      }
+    },
+    {
+      "name": "Customer Service",
+      "permissions": {
+        "dashboard": false,
+        "users": false,
+        "services": false,
+        "orders": false,
+        "testimonials": false,
+        "chat": true,
+        "ai_settings": false,
+        "analytics": true,
+        "settings": false,
+        "landing_page_editor": false,
+        "theme_manager": false,
+        "export_xlsx": false,
+        "view_logs": true,
+        "delete_data": false,
+        "manage_roles": false
+      }
+    },
+    {
+      "name": "IT Support",
+      "permissions": {
+        "dashboard": true,
+        "users": true,
+        "services": false,
+        "orders": false,
+        "testimonials": false,
+        "chat": false,
+        "ai_settings": true,
+        "analytics": true,
+        "settings": true,
+        "landing_page_editor": false,
+        "theme_manager": true,
+        "export_xlsx": true,
+        "view_logs": true,
+        "delete_data": false,
+        "manage_roles": true
+      }
+    },
+    {
+      "name": "Content Manager",
+      "permissions": {
+        "dashboard": false,
+        "users": false,
+        "services": true,
+        "orders": false,
+        "testimonials": true,
+        "chat": false,
+        "ai_settings": false,
+        "analytics": true,
+        "settings": true,
+        "landing_page_editor": true,
+        "theme_manager": false,
+        "export_xlsx": false,
+        "view_logs": false,
+        "delete_data": false,
+        "manage_roles": false
+      }
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-1205",
+      "customerName": "Andi Saputra",
+      "service": "Coding Project",
+      "deadline": "2026-06-15",
+      "price": 1200000,
+      "status": "In Progress",
+      "createdDate": "2026-06-04"
+    },
+    {
+      "id": "ORD-1204",
+      "customerName": "Clara Shinta",
+      "service": "Tugas Kuliah",
+      "deadline": "2026-06-08",
+      "price": 350000,
+      "status": "Pending",
+      "createdDate": "2026-06-03"
+    },
+    {
+      "id": "ORD-1203",
+      "customerName": "Fajar Prasetyo",
+      "service": "Presentasi Premium",
+      "deadline": "2026-06-05",
+      "price": 150000,
+      "status": "Completed",
+      "createdDate": "2026-06-01"
+    },
+    {
+      "id": "ORD-1202",
+      "customerName": "Gina Amalia",
+      "service": "Layanan Desain",
+      "deadline": "2026-06-11",
+      "price": 400000,
+      "status": "Waiting Payment",
+      "createdDate": "2026-06-02"
+    },
+    {
+      "id": "ORD-1201",
+      "customerName": "Hendra Wijaya",
+      "service": "Coding Project",
+      "deadline": "2026-06-20",
+      "price": 2500000,
+      "status": "Revision",
+      "createdDate": "2026-05-28"
+    }
+  ],
+  "settings": {
+    "websiteName": "JokiTugas Sikobae",
+    "logo": "spa",
+    "whatsapp": "085950077731",
+    "instagram": "sikobae.academic",
+    "email": "halo@sikobae.com",
+    "businessInfo": "Layanan Jasa Akademik Premium No. 1 di Indonesia. Solusi cepat, rapi, dan terpercaya untuk seluruh kebutuhan tugas perkuliahan, coding project, desain slide presentasi, dan media kreatif Anda.",
+    "heroTitle": "Bantu Tugasmu Tanpa Ribet",
+    "heroSubtitle": "Fokuskah pada hal yang penting. Biarkan asisten akademikmu menyelesaikan tugas makalah, coding project, presentasi, dan analisis data dengan jaminan review premium & kerahasiaan identitas 100%.",
+    "heroButtonText": "Pesan Sekarang",
+    "servicesTitle": "Jenis Jasa Kami",
+    "servicesSubtitle": "Kami menyediakan solusi komprehensif bagi segala kesulitan tugas kuliah Anda.",
+    "testimonialsTitle": "Apa Kata Mereka?",
+    "testimonialsSubtitle": "Lebih dari 1,000+ mahasiswa terdaftar puas dengan layanan konseling akademik kami.",
+    "ctaTitle": "Sudah Siap Menyelesaikan Tugasmu?",
+    "ctaDescription": "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
+    "ctaButtonText": "Chat WhatsApp Sekarang"
+  },
+  "aiSettings": {
+    "provider": "Gemini",
+    "apiKey": "",
+    "model": "gemini-3.5-flash",
+    "systemPrompt": "You are Sikobae AI, an academic expert chatbot representing \"JokiTugas Sikobae\", an premium academic assistance platform.\nWe provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).\nRespond professionally, in friendly Indonesian, and keep the answer short and structured.\nBriefly answer their question and encourage them to click \"Hubungi Admin\" for a customized order."
+  },
+  "testimonials": [
+    {
+      "id": "test-1",
+      "name": "Sarah Jenkins",
+      "role": "Computer Science",
+      "score": 5,
+      "review": "The literature review structure provided by Sikobae completely elevated my thesis. The depth of research and formatting was impeccable. Highly recommended for rigorous academic work.",
+      "status": "approved",
+      "avatarUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuBYi5fMj7Wi063XPhCy77vlzdMwom2JO0zjpYNXSlevVe6Yf8R278STfM1cGo-rQJpz2zhi31YxHoAh7ZYtzQZuvqtJWDlazWRNF8YOAaHDJ49Qi05Rx4TWBlZPJB9B8xUrBwCJoAv7pENwI2V-g6XWz0Bku04_16UEvw5QXa6SflZvKStXWvJkea9NgbMqSuIeRDDKPenJKCQVI2CmXTmM2_zrypyY1r3ekSO-0zUUkKcjruRw1YgaoItVryfyRMJ8zUAFzXwXbw"
+    },
+    {
+      "id": "test-2",
+      "name": "David Chen",
+      "role": "Data Analytics",
+      "score": 4,
+      "review": "Very fast turnaround on the statistical analysis portion. The code provided was clean, though I had to make a few minor adjustments to fit my specific dataset format.",
+      "status": "pending",
+      "avatarUrl": "https://lh3.googleusercontent.com/aida-public/AB6AXuCItfpw6IYo5J-GyQHV2yrxVEv7zKw8VHhtk4_Jz2AVGQS_IWxoilU3aTs7si-ATLd-ZWj5Z3YC4qvZcvka4gUblI83LoMJPe9q4tTQxgeuYDzFmprrXCnffZT9_yWoW7WuIeweVipxkznOu_pPVeTcp3u0ZfcjhqzBPYK057Im4WHS7ORaAawUxvv6AiiCyKJGsti6fuwGmgCdC12sRPoXhU8NhYLeI5fusGEbF58d_VMl7l9JKJt6rbe9lZvCOYJCKZCzIxx59A"
+    },
+    {
+      "id": "test-3",
+      "name": "Amanda R.",
+      "role": "Business Admin",
+      "score": 5,
+      "review": "Sikobae's assistance with my market research project was invaluable. Professional, discreet, and extremely detailed.",
+      "status": "approved",
+      "avatarUrl": ""
+    },
+    {
+      "id": "test-default-1",
+      "name": "Anisa F.",
+      "role": "Mahasiswa UI",
+      "score": 5,
+      "review": "Makalah 15 halaman selesai dalam semalam, format rapi sesuai EYD. Langganan deh!",
+      "status": "approved",
+      "avatarUrl": ""
+    },
+    {
+      "id": "test-default-2",
+      "name": "Bima S.",
+      "role": "Mahasiswa ITS",
+      "score": 5,
+      "review": "Python project jadi beres, kodenya clean & ada penjelasan. Recommended buat anak IT.",
+      "status": "approved",
+      "avatarUrl": ""
+    },
+    {
+      "id": "test-default-3",
+      "name": "Cindy W.",
+      "role": "Mahasiswa UGM",
+      "score": 5,
+      "review": "Desain presentasinya kece, dosen sampai nanya. Worth it dengan kualitasnya.",
+      "status": "approved",
+      "avatarUrl": ""
+    }
+  ],
+  "services": [
+    {
+      "id": "srv-1",
+      "title": "Tugas Kuliah",
+      "icon": "article",
+      "description": "Makalah, Essay, Review Jurnal Ilmiah, & Laporan Praktikum berkualitas.",
+      "features": [
+        "Makalah & Essay",
+        "Review Jurnal Ilmiah",
+        "Laporan Praktikum"
+      ],
+      "whatsappLink": "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
+      "status": "enabled",
+      "minPrice": 25000,
+      "maxPrice": 250000
+    },
+    {
+      "id": "srv-2",
+      "title": "Coding Project",
+      "icon": "terminal",
+      "description": "Web Apps, Python, Data Science, Java, C++, Android, and more.",
+      "features": [
+        "Web Apps (Laravel / React)",
+        "Python & Data Science",
+        "Java, C++, Android"
+      ],
+      "whatsappLink": "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
+      "status": "enabled",
+      "minPrice": 150000,
+      "maxPrice": 2500000
+    },
+    {
+      "id": "srv-3",
+      "title": "Presentasi Premium",
+      "icon": "co_present",
+      "description": "Desain presentasi PowerPoint, Canva, Pitch Deck berkualitas tinggi.",
+      "features": [
+        "PowerPoint Premium",
+        "Desain Canva Elegan",
+        "Pitch Deck Kompetisi"
+      ],
+      "whatsappLink": "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
+      "status": "enabled",
+      "minPrice": 50000,
+      "maxPrice": 500000
+    },
+    {
+      "id": "srv-4",
+      "title": "Layanan Desain",
+      "icon": "design_services",
+      "description": "Desain UI/UX Figma, Poster, Infografis, Logo, and Vector.",
+      "features": [
+        "UI/UX Figma Design",
+        "Poster & Infografis Kuliah",
+        "Vector & Skenario Diagram"
+      ],
+      "whatsappLink": "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
+      "status": "enabled",
+      "minPrice": 75000,
+      "maxPrice": 1000000
+    }
+  ],
+  "chatSessions": [
+    {
+      "id": "session-budi",
+      "userName": "Budi Santoso",
+      "userEmail": "budi.s@university.ac.id",
+      "lastMessage": "I need help with a Laravel project...",
+      "requestType": "Web Development (Laravel)",
+      "status": "waiting_admin",
+      "timestamp": "10:42 AM",
+      "dateStr": "2026-06-08T12:46:03.475Z",
+      "messages": [
+        {
+          "id": "msg-1",
+          "text": "Halo, saya butuh bantuan untuk membuat website e-commerce menggunakan Laravel. Apakah bisa?",
+          "sender": "user",
+          "timestamp": "10:32 AM"
+        },
+        {
+          "id": "msg-2",
+          "text": "Halo Budi! Tentu saja, tim Sikobae bisa membantu pembuatan website e-commerce dengan Laravel. Boleh ceritakan sedikit tentang fitur utama yang dibutuhkan? (misal: payment gateway, inventory management, dll).",
+          "sender": "ai",
+          "timestamp": "10:32 AM"
+        },
+        {
+          "id": "msg-3",
+          "text": "Saya butuh integrasi Midtrans untuk payment, dan halaman admin untuk kelola produk. Deadline kira-kira 2 minggu, budget saya sekitar 2 juta. Apakah memungkinkan?",
+          "sender": "user",
+          "timestamp": "10:38 AM"
+        },
+        {
+          "id": "msg-4",
+          "text": "AI identified complex request (Custom Framework + Payment Gateway). Handing off to Admin.",
+          "sender": "system",
+          "timestamp": "10:42 AM"
+        },
+        {
+          "id": "msg-5",
+          "text": "Mohon tunggu sebentar, saya sedang menyambungkan Anda dengan Admin kami untuk mendiskusikan detail teknis dan harga...",
+          "sender": "system",
+          "timestamp": "10:42 AM"
+        }
+      ]
+    },
+    {
+      "id": "session-siti",
+      "userName": "Siti Rahma",
+      "userEmail": "siti.rahma@example.com",
+      "lastMessage": "How much for an essay translation?",
+      "requestType": "Essay Translation",
+      "status": "ai_mode",
+      "timestamp": "09:15 AM",
+      "dateStr": "2026-06-08T09:46:03.475Z",
+      "messages": [
+        {
+          "id": "msg-siti-1",
+          "text": "Berpa harga terjemah essay bahasa inggris?",
+          "sender": "user",
+          "timestamp": "09:14 AM"
+        },
+        {
+          "id": "msg-siti-2",
+          "text": "Halo Siti! Untuk terjemah essay ke Bahasa Inggris, harganya berkisar Rp 10.000 - Rp 25.000 per halaman tergantung level akademis dan deadline. Ada yang bisa kami bantu hitungkan?",
+          "sender": "ai",
+          "timestamp": "09:15 AM"
+        }
+      ]
+    },
+    {
+      "id": "session-alex",
+      "userName": "Alex Wijaya",
+      "userEmail": "alex.w@gmail.com",
+      "lastMessage": "Payment confirmed, thank you.",
+      "requestType": "Database Migration",
+      "status": "closed",
+      "timestamp": "Yesterday",
+      "dateStr": "2026-06-07T12:46:03.475Z",
+      "messages": [
+        {
+          "id": "msg-alex-1",
+          "text": "Berikut bukti pembayaran migrasi SQL.",
+          "sender": "user",
+          "timestamp": "Yesterday"
+        },
+        {
+          "id": "msg-alex-2",
+          "text": "Terima kasih Alex, pembayaran terkonfirmasi! Project Anda telah kami jadwalkan untuk dikerjakan tim senior database.",
+          "sender": "ai",
+          "timestamp": "Yesterday"
+        },
+        {
+          "id": "msg-alex-3",
+          "text": "Payment confirmed, thank you.",
+          "sender": "user",
+          "timestamp": "Yesterday"
+        }
+      ]
+    }
+  ],
+  "activityLogs": [
+    {
+      "id": "act-1",
+      "title": "budi.s@university.ac.id",
+      "description": "Budi Santoso requested admin support takeover",
+      "ago": "2 mins ago",
+      "type": "handoff"
+    },
+    {
+      "id": "act-2",
+      "title": "Siti Rahma",
+      "description": "Siti started AI consultation",
+      "ago": "15 mins ago",
+      "type": "chat"
+    },
+    {
+      "id": "act-3",
+      "title": "Sarah Chen",
+      "description": "Sarah registered new account",
+      "ago": "1 hour ago",
+      "type": "user"
+    },
+    {
+      "id": "act-4",
+      "title": "Sarah Jenkins",
+      "description": "New testimonial from Sarah Jenkins approved",
+      "ago": "3 hours ago",
+      "type": "testimonial"
+    },
+    {
+      "id": "act-5",
+      "title": "System",
+      "description": "Weekly analytics compiled",
+      "ago": "5 hours ago",
+      "type": "system"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "AUD-1001",
+      "userName": "Farel Ahmad",
+      "userEmail": "ahmadfarel272@gmail.com",
+      "userRole": "Super Admin",
+      "actionType": "LOGIN",
+      "targetObject": "Authentication",
+      "description": "Super Admin successfully authenticated from IP 139.192.12.54",
+      "ipAddress": "139.192.12.54",
+      "deviceInfo": "Chrome 124.0.0 / macOS Enterprise",
+      "severity": "Low",
+      "timestamp": "2026-06-08T12:41:03.475Z"
+    },
+    {
+      "id": "AUD-1002",
+      "userName": "Admin Operasional",
+      "userEmail": "admin@sikobae.com",
+      "userRole": "Admin",
+      "actionType": "UPDATE",
+      "targetObject": "Order #ORD-1205",
+      "description": "Changed order status from 'Pending' to 'In Progress'",
+      "ipAddress": "180.252.19.112",
+      "deviceInfo": "Safari 17.4 / iOS Device",
+      "severity": "Low",
+      "timestamp": "2026-06-08T12:04:03.475Z"
+    },
+    {
+      "id": "AUD-1003",
+      "userName": "Farel Ahmad",
+      "userEmail": "ahmadfarel272@gmail.com",
+      "userRole": "Super Admin",
+      "actionType": "SETTINGS CHANGE",
+      "targetObject": "AI Settings",
+      "description": "Updated AI System Prompt guidelines and temperature values to 0.7",
+      "ipAddress": "139.192.12.54",
+      "deviceInfo": "Chrome 124.0.0 / macOS Enterprise",
+      "severity": "Medium",
+      "timestamp": "2026-06-08T10:46:03.475Z"
+    },
+    {
+      "id": "AUD-1004",
+      "userName": "Farel Ahmad",
+      "userEmail": "ahmadfarel272@gmail.com",
+      "userRole": "Super Admin",
+      "actionType": "DELETE",
+      "targetObject": "User ID #ADM-006",
+      "description": "Permanently deleted user 'rudi.h@gmail.com' and revoked privileges",
+      "ipAddress": "139.192.12.54",
+      "deviceInfo": "Chrome 124.0.0 / macOS Enterprise",
+      "severity": "High",
+      "timestamp": "2026-06-08T07:46:03.475Z"
+    },
+    {
+      "id": "AUD-1005",
+      "userName": "Admin Operasional",
+      "userEmail": "admin@sikobae.com",
+      "userRole": "Admin",
+      "actionType": "CREATE",
+      "targetObject": "Services Management",
+      "description": "Created new service item 'Analisis Data SPSS & R' with custom pricing criteria",
+      "ipAddress": "180.252.19.112",
+      "deviceInfo": "Edge 123.0.0 / Windows Professional",
+      "severity": "Low",
+      "timestamp": "2026-06-08T00:46:03.475Z"
+    },
+    {
+      "id": "AUD-1006",
+      "userName": "CS Sinta",
+      "userEmail": "sinta@sikobae.com",
+      "userRole": "Customer Service",
+      "actionType": "LOGIN",
+      "targetObject": "Authentication",
+      "description": "Customer Service agent logged in successfully from mobile browser",
+      "ipAddress": "114.125.42.18",
+      "deviceInfo": "Firefox 125.0 / Android Mobile",
+      "severity": "Low",
+      "timestamp": "2026-06-07T12:46:03.475Z"
+    },
+    {
+      "id": "AUD-1007",
+      "userName": "Tim IT",
+      "userEmail": "it@sikobae.com",
+      "userRole": "IT Support",
+      "actionType": "SETTINGS CHANGE",
+      "targetObject": "Platform Settings",
+      "description": "Registered third-party Midtrans webhook endpoint verification key",
+      "ipAddress": "103.111.90.3",
+      "deviceInfo": "Insomnia REST Client / Linux Desktop",
+      "severity": "Medium",
+      "timestamp": "2026-06-07T00:46:03.475Z"
+    },
+    {
+      "id": "AUD-1008",
+      "userName": "Admin Operasional",
+      "userEmail": "admin@sikobae.com",
+      "userRole": "Admin",
+      "actionType": "UPDATE",
+      "targetObject": "Role System",
+      "description": "Modified permissions schema for role 'Customer Service'",
+      "ipAddress": "180.252.19.112",
+      "deviceInfo": "Edge 123.0.0 / Windows Professional",
+      "severity": "Medium",
+      "timestamp": "2026-06-06T12:46:03.475Z"
+    }
+  ],
+  "errorLogs": [
+    {
+      "id": "ERR-1780922938961-794",
+      "errorName": "Error",
+      "message": "WebSocket closed without opened.",
+      "origin": "Frontend",
+      "occurrences": 2,
+      "affectedUsers": 1,
+      "severity": "Error",
+      "status": "Active",
+      "stackTrace": "Error: WebSocket closed without opened.\n    at WebSocket.<anonymous> (https://ais-dev-rxiisbd3uju4nvnsau6g3x-898956633364.asia-southeast1.run.app/@vite/client:454:22)",
+      "urlPath": "/",
+      "timestamp": "2026-06-08T12:52:24.186Z"
+    },
+    {
+      "id": "ERR-1001",
+      "errorName": "TypeError",
+      "message": "Cannot read properties of undefined (reading 'split')",
+      "origin": "Frontend",
+      "occurrences": 45,
+      "affectedUsers": 14,
+      "severity": "Error",
+      "status": "Active",
+      "stackTrace": "TypeError: Cannot read properties of undefined (reading 'split')\n  at ChatCenter.tsx:425:40\n  at Array.map (<anonymous>)\n  at ChatCenter (src/components/ChatCenter.tsx:425:21)\n  at renderWithHooks (node_modules/react-dom/cjs/react-dom.development.js:16175:18)\n  at mountIndeterminateComponent (node_modules/react-dom/cjs/react-dom.development.js:20013:13)",
+      "urlPath": "/dashboard/chat",
+      "timestamp": "2026-06-08T12:31:03.475Z"
+    },
+    {
+      "id": "ERR-1002",
+      "errorName": "SocketException",
+      "message": "Websocket connection reset by peer (broken pipeline)",
+      "origin": "Backend",
+      "occurrences": 128,
+      "affectedUsers": 12,
+      "severity": "Warning",
+      "status": "Active",
+      "stackTrace": "SocketException: Connection reset by peer\n  at Socket.write (node:net:450:23)\n  at ws.send (node_modules/ws/lib/websocket.js:358:18)\n  at broadcastToAdmins (server.ts:1310:14)\n  at server.ts:1335:10\n  at processTicksAndRejections (node:internal/process/task_queues:95:5)",
+      "urlPath": "/api/chats/ws",
+      "timestamp": "2026-06-08T11:34:03.475Z"
+    },
+    {
+      "id": "ERR-1003",
+      "errorName": "FetchError",
+      "message": "Failed to fetch /api/analytics - Gateway Timeout 504",
+      "origin": "Frontend",
+      "occurrences": 8,
+      "affectedUsers": 4,
+      "severity": "Error",
+      "status": "Resolving",
+      "stackTrace": "TypeError: Failed to fetch\n  at fetchAnalytics (src/components/AnalyticsView.tsx:32:15)\n  at useEffect (src/components/AnalyticsView.tsx:45:9)\n  at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)",
+      "urlPath": "/api/analytics",
+      "timestamp": "2026-06-08T08:46:03.475Z"
+    },
+    {
+      "id": "ERR-1004",
+      "errorName": "OpenAIError",
+      "message": "API Key is invalid or rate limit exceeded",
+      "origin": "Backend",
+      "occurrences": 14,
+      "affectedUsers": 1,
+      "severity": "Fatal",
+      "status": "Active",
+      "stackTrace": "OpenAIError: API connection failed: Incorrect API key provided\n  at OpenAI.makeRequest (node_modules/openai/core.js:231:15)\n  at OpenAI.chat.completions.create (node_modules/openai/resources/chat/completions.js:29:15)\n  at server.ts:1492:28\n  at processTicksAndRejections (node:internal/process/task_queues:95:5)",
+      "urlPath": "/api/chats/:id/ai-reply",
+      "timestamp": "2026-06-08T02:46:03.475Z"
+    },
+    {
+      "id": "ERR-1005",
+      "errorName": "PayloadTooLargeError",
+      "message": "Testimonial avatar upload size exceeded limit of 2MB",
+      "origin": "Backend",
+      "occurrences": 3,
+      "affectedUsers": 2,
+      "severity": "Warning",
+      "status": "Resolved",
+      "stackTrace": "PayloadTooLargeError: request entity too large\n  at read (node_modules/raw-body/index.js:196:15)\n  at getRawBody (node_modules/raw-body/index.js:106:5)\n  at read (node_modules/body-parser/lib/read.js:77:3)\n  at jsonParser (node_modules/body-parser/lib/types/json.js:135:5)\n  at Layer.handle [as handle_request] (node_modules/express/lib/router/layer.js:95:5)\n  at trim_prefix (node_modules/express/lib/router/index.js:328:13)",
+      "urlPath": "/api/testimonials",
+      "timestamp": "2026-06-07T18:46:03.475Z"
+    }
+  ]
+}

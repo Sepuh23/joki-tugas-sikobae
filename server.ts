@@ -98,9 +98,23 @@ app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Global Request Logger for debugging
+// Global Request Logger for debugging (excludes static and bundler files to reduce noise)
 app.use((req, res, next) => {
-  console.log(`[SERVER_LOG] ${req.method} ${req.url} - Headers: ${JSON.stringify(req.headers['content-type'] || '')}`);
+  const isExcluded = 
+    req.url.includes(".tsx") || 
+    req.url.includes(".ts") || 
+    req.url.includes(".jsx") || 
+    req.url.includes(".js") || 
+    req.url.includes(".css") || 
+    req.url.includes(".png") || 
+    req.url.includes(".ico") || 
+    req.url.includes("@vite") || 
+    req.url.includes("@id") || 
+    req.url.includes("node_modules");
+
+  if (!isExcluded) {
+    console.log(`[SERVER_LOG] ${req.method} ${req.url} - Headers: ${JSON.stringify(req.headers['content-type'] || '')}`);
+  }
   next();
 });
 
@@ -227,7 +241,7 @@ let orders = [
 let settings = {
   websiteName: "JokiTugas Sikobae",
   logo: "spa",
-  whatsapp: "081234567890",
+  whatsapp: "085950077731",
   instagram: "sikobae.academic",
   email: "halo@sikobae.com",
   businessInfo: "Layanan Jasa Akademik Premium No. 1 di Indonesia. Solusi cepat, rapi, dan terpercaya untuk seluruh kebutuhan tugas perkuliahan, coding project, desain slide presentasi, dan media kreatif Anda.",
@@ -268,7 +282,7 @@ let services = [
     icon: "article",
     description: "Makalah, Essay, Review Jurnal Ilmiah, & Laporan Praktikum berkualitas.",
     features: ["Makalah & Essay", "Review Jurnal Ilmiah", "Laporan Praktikum"],
-    whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
+    whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
     status: "enabled",
     minPrice: 25000,
     maxPrice: 250000
@@ -279,7 +293,7 @@ let services = [
     icon: "terminal",
     description: "Web Apps, Python, Data Science, Java, C++, Android, and more.",
     features: ["Web Apps (Laravel / React)", "Python & Data Science", "Java, C++, Android"],
-    whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
+    whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
     status: "enabled",
     minPrice: 150000,
     maxPrice: 2500000
@@ -290,7 +304,7 @@ let services = [
     icon: "co_present",
     description: "Desain presentasi PowerPoint, Canva, Pitch Deck berkualitas tinggi.",
     features: ["PowerPoint Premium", "Desain Canva Elegan", "Pitch Deck Kompetisi"],
-    whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
+    whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
     status: "enabled",
     minPrice: 50000,
     maxPrice: 500000
@@ -301,7 +315,7 @@ let services = [
     icon: "design_services",
     description: "Desain UI/UX Figma, Poster, Infografis, Logo, and Vector.",
     features: ["UI/UX Figma Design", "Poster & Infografis Kuliah", "Vector & Skenario Diagram"],
-    whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
+    whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
     status: "enabled",
     minPrice: 75000,
     maxPrice: 1000000
@@ -1322,7 +1336,7 @@ app.post("/api/services", (req, res) => {
     icon: icon || "article",
     description,
     features: finalFeatures,
-    whatsappLink: whatsappLink || `https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20${encodeURIComponent(title)}`,
+    whatsappLink: whatsappLink || `https://wa.me/${settings.whatsapp.startsWith("0") ? "62" + settings.whatsapp.slice(1) : settings.whatsapp}?text=Halo%20Sikobae%20saya%20butuh%20layanan%20${encodeURIComponent(title)}`,
     status: status || "enabled",
     minPrice: minPrice ? parseInt(minPrice) : 0,
     maxPrice: maxPrice ? parseInt(maxPrice) : 0
@@ -1449,6 +1463,9 @@ app.post("/api/chats/initiate", (req, res) => {
     type: initialStatus === "waiting_admin" ? "handoff" : "chat"
   });
 
+  // Persist session
+  saveData();
+
   // Broadcast session
   broadcastSessionUpdate(newSession);
 
@@ -1492,6 +1509,9 @@ app.post("/api/chats/:id/messages", (req, res) => {
   } else if (sender === "admin") {
     session.isAdminTyping = false;
   }
+
+  // Persist state change
+  saveData();
 
   // Broadcast update
   broadcastSessionUpdate(session);
@@ -1541,6 +1561,8 @@ app.post("/api/chats/:id/contact-admin", (req, res) => {
     ago: "Just now",
     type: "handoff"
   });
+
+  saveData();
 
   broadcastSessionUpdate(session);
   broadcastAdminNotification("Hubungi Admin", `${session.userName} sedang menghubungi admin...`, session);
@@ -1599,6 +1621,8 @@ app.post("/api/chats/:id/takeover", (req, res) => {
     type: "handoff"
   });
 
+  saveData();
+
   broadcastSessionUpdate(session);
 
   res.json(session);
@@ -1630,6 +1654,8 @@ app.post("/api/chats/:id/release", (req, res) => {
     type: "handoff"
   });
 
+  saveData();
+
   broadcastSessionUpdate(session);
 
   res.json(session);
@@ -1652,6 +1678,8 @@ app.post("/api/chats/:id/resolve", (req, res) => {
     sender: "system",
     timestamp
   });
+
+  saveData();
 
   broadcastSessionUpdate(session);
 
@@ -1712,6 +1740,8 @@ app.post("/api/chats/:id/ai-reply", async (req, res) => {
       ago: "Just now",
       type: "handoff"
     });
+
+    saveData();
 
     return res.json({ session, flagHandoff: true });
   }
@@ -1800,6 +1830,8 @@ Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊
   session.messages.push(aiMsg);
   session.lastMessage = responseText;
   session.timestamp = timestamp;
+
+  saveData();
 
   // Broadcast update since we added a new message so the admin listens live
   broadcastSessionUpdate(session);

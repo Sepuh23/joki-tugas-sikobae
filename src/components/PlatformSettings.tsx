@@ -304,7 +304,7 @@ export default function PlatformSettings({
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     className="bg-slate-50 border border-transparent rounded-xl py-3 px-4 focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs text-on-surface outline-none font-sans"
-                    placeholder="e.g., 081234567890"
+                    placeholder="e.g., 085950077731"
                   />
                 </div>
 

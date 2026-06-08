@@ -71,7 +71,7 @@ export default function LandingPage() {
   const [siteSettings, setSiteSettings] = useState({
     websiteName: "JokiTugas Sikobae",
     logo: "spa",
-    whatsapp: "081234567890",
+    whatsapp: "085950077731",
     instagram: "sikobae.academic",
     email: "halo@sikobae.com",
     businessInfo: "Layanan Jasa Akademik Premium No. 1 di Indonesia. Solusi cepat, rapi, dan terpercaya untuk seluruh kebutuhan tugas perkuliahan, coding project, desain slide presentasi, dan media kreatif Anda.",
@@ -111,7 +111,7 @@ export default function LandingPage() {
       icon: "article",
       description: "Makalah, Essay, Review Jurnal Ilmiah, & Laporan Praktikum berkualitas.",
       features: ["Makalah & Essay", "Review Jurnal Ilmiah", "Laporan Praktikum"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
+      whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Tugas%20Kuliah",
       status: "enabled",
       minPrice: 25000,
       maxPrice: 250000
@@ -122,7 +122,7 @@ export default function LandingPage() {
       icon: "terminal",
       description: "Web Apps, Python, Data Science, Java, C++, Android, and more.",
       features: ["Web Apps (Laravel / React)", "Python & Data Science", "Java, C++, Android"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
+      whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Coding",
       status: "enabled",
       minPrice: 150000,
       maxPrice: 2500000
@@ -133,7 +133,7 @@ export default function LandingPage() {
       icon: "co_present",
       description: "Desain presentasi PowerPoint, Canva, Pitch Deck berkualitas tinggi.",
       features: ["PowerPoint Premium", "Desain Canva Elegan", "Pitch Deck Kompetisi"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
+      whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Presentasi",
       status: "enabled",
       minPrice: 50000,
       maxPrice: 500000
@@ -144,7 +144,7 @@ export default function LandingPage() {
       icon: "design_services",
       description: "Desain UI/UX Figma, Poster, Infografis, Logo, and Vector.",
       features: ["UI/UX Figma Design", "Poster & Infografis Kuliah", "Vector & Skenario Diagram"],
-      whatsappLink: "https://wa.me/6281234567890?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
+      whatsappLink: "https://wa.me/6285950077731?text=Halo%20Sikobae%20saya%20butuh%20layanan%20Desain",
       status: "enabled",
       minPrice: 75000,
       maxPrice: 1000000
@@ -1757,7 +1757,7 @@ export default function LandingPage() {
                 {/* Quick entry redirect to real WhatsApp */}
                 <div className={`px-3 pb-3 bg-white shrink-0 ${isMobile ? "pb-safe-bottom" : ""}`}>
                   <a 
-                    href="https://wa.me/6281234567890" 
+                    href={`https://wa.me/${formattedWhatsapp}`} 
                     target="_blank"
                     referrerPolicy="no-referrer"
                     className="block w-full text-center py-2 bg-green-500 hover:bg-green-600 text-white rounded-full text-[11px] font-bold transition flex items-center justify-center gap-1 shadow-sm"

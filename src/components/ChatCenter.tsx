@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { ChatSession, ChatMessage } from "../types";
 
 export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
@@ -47,13 +47,14 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
         setSessions(data);
         
         // Retain or select active thread
+        const currentSel = selectedSessionRef.current;
         if (selectIdAfterLoad) {
           const match = data.find((s: ChatSession) => s.id === selectIdAfterLoad);
           if (match) setSelectedSession(match);
-        } else if (!selectedSession && data.length > 0) {
+        } else if (!currentSel && data.length > 0) {
           setSelectedSession(data[0]); // fallback to first
-        } else if (selectedSession) {
-          const match = data.find((s: ChatSession) => s.id === selectedSession.id);
+        } else if (currentSel) {
+          const match = data.find((s: ChatSession) => s.id === currentSel.id);
           if (match) setSelectedSession(match);
         }
       })
@@ -262,20 +263,23 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
   };
 
   // Left side filters
-  const filteredSessions = sessions.filter((s) => {
-    const sName = s?.userName || "";
-    const sMsg = s?.lastMessage || "";
-    const matchesSearch = sName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          sMsg.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    if (activeFilter === "waiting") return matchesSearch && s?.status === "waiting_admin";
-    if (activeFilter === "ai") return matchesSearch && s?.status === "ai_mode";
-    return matchesSearch;
-  });
+  const filteredSessions = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return sessions.filter((s) => {
+      const sName = s?.userName || "";
+      const sMsg = s?.lastMessage || "";
+      const matchesSearch = sName.toLowerCase().includes(q) ||
+                            sMsg.toLowerCase().includes(q);
+      
+      if (activeFilter === "waiting") return matchesSearch && s?.status === "waiting_admin";
+      if (activeFilter === "ai") return matchesSearch && s?.status === "ai_mode";
+      return matchesSearch;
+    });
+  }, [sessions, searchQuery, activeFilter]);
 
   // Calculate order counts & stats for selected user
-  const getUserMetadata = () => {
-    if (!selectedSession) return { email: "-", pastOrders: 0, requestedTags: [] };
+  const selectedUser = useMemo(() => {
+    if (!selectedSession) return { email: "-", pastOrders: 0, totalSpent: "Rp 0", requestedTags: [] };
     const email = selectedSession.userEmail;
     
     if (selectedSession.id === "session-budi" || selectedSession.userName.includes("Budi")) {
@@ -300,9 +304,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
         requestedTags: ["New User", "AI Conversation"]
       };
     }
-  };
-
-  const selectedUser = getUserMetadata();
+  }, [selectedSession]);
 
   return (
     <div className="flex-1 flex overflow-hidden gap-6 w-full animate-fade-in font-sans leading-relaxed h-full">

@@ -574,7 +574,7 @@ export default function ServiceManagement({ searchQuery }: { searchQuery: string
                   type="url"
                   value={whatsappLink}
                   onChange={(e) => setWhatsappLink(e.target.value)}
-                  placeholder="https://wa.me/6281234567890?text=Halo..."
+                  placeholder="https://wa.me/6285950077731?text=Halo..."
                   className="w-full bg-slate-50/50 border border-[#c1c7d3]/40 rounded-xl py-2 px-3 focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs outline-none text-on-surface font-semibold"
                 />
               </div>

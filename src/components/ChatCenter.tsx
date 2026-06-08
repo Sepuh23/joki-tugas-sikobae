@@ -11,23 +11,49 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
   const [showAttachMenu, setShowAttachMenu] = useState(false);
 
   const handleInsertTemplate = (type: string) => {
-    const name = selectedSession?.userName || "";
+    const name = selectedSession?.userName || "Kak";
     const contact = selectedSession?.userEmail || "";
     
-    let template = "";
-    if (type === "kosong") {
-      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Makalah / Dokumen\nDetail/Format Tugas: \nDeadline: \n========================`;
-    } else if (type === "makalah") {
-      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Makalah / Dokumen\nDetail/Format Tugas: Pembuatan makalah 5 halaman dengan format APA & riset mendalam.\nDeadline: Besok (H-1)\n========================`;
+    let basePrice = 0;
+    let category = "";
+    let detail = "";
+    let isUrgent = false;
+    let deadlineTxt = "";
+
+    if (type === "makalah") {
+      basePrice = 30000;
+      category = "Makalah / Dokumen";
+      detail = "Pembuatan makalah 5 halaman dengan format APA & riset mendalam.";
+      deadlineTxt = "Besok (H-1) [Urgent]";
+      isUrgent = true;
     } else if (type === "coding") {
-      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Coding\nDetail/Format Tugas: Pembuatan responsive web landing page menggunakan React + Tailwind.\nDeadline: Lusa (H-2)\n========================`;
+      basePrice = 135000;
+      category = "Coding Project";
+      detail = "Pembuatan responsive web landing page menggunakan React + Tailwind.";
+      deadlineTxt = "Lusa (H-2) [Normal]";
     } else if (type === "desain") {
-      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Desain / Commission\nDetail/Format Tugas: Desain feed Instagram bertema edukasi kuliner, 3 posts.\nDeadline: 3 hari lagi (H-3)\n========================`;
+      basePrice = 50000;
+      category = "Desain / Commission";
+      detail = "Desain feed Instagram bertema edukasi kuliner, 3 posts.";
+      deadlineTxt = "3 hari lagi (H-3) [Normal]";
     } else if (type === "presentasi") {
-      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Presentasi / Canva\nDetail/Format Tugas: Bahan slide materi presentasi interaktif dan informatif di Canva, 12 slides.\nDeadline: Besok sore (H-1)\n========================`;
+      basePrice = 50000;
+      category = "Presentasi / Canva";
+      detail = "Bahan slide materi presentasi interaktif dan informatif di Canva, 12 slides.";
+      deadlineTxt = "Besok sore (H-1) [Urgent]";
+      isUrgent = true;
     }
-    
-    setInputText(template);
+
+    if (type !== "kosong") {
+      const finalPrice = isUrgent ? basePrice * 1.3 : basePrice;
+      const formattedPrice = finalPrice.toLocaleString('id-ID');
+      
+      const template = `Halo Kak ${name}! Terima kasih sudah mengisi formulir pesanan di Sikobae.\nBerikut adalah rincian pesanan Kakak:\n- **Jenis Tugas**: ${category}\n- **Format/Detail**: ${detail}\n- **Deadline**: ${deadlineTxt}\n\n**Estimasi Total Harga**: IDR ${formattedPrice}\n*(Catatan: Harga di atas merupakan estimasi awal berdasarkan tingkat kesulitan standar).*\n\nApakah rincian di atas sudah sesuai? Jika sudah pas, beri tahu kami agar pesanan bisa langsung diproses oleh tim ahli kami! 🚀`;
+      
+      setInputText(template);
+    } else {
+      setInputText(`=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: \nDetail/Format Tugas: \nDeadline: \n========================`);
+    }
     setShowAttachMenu(false);
   };
 

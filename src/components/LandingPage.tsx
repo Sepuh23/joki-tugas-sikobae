@@ -2119,19 +2119,9 @@ export default function LandingPage() {
         )}
 
         {!chatOpen && (
-          <motion.button 
-            animate={{
-              y: [0, -6, 0]
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+          <button 
             onClick={() => { setChatOpen(true); setShowWelcomeBubble(false); }}
-            className="flex items-center gap-3.5 px-6 py-4 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-[0_10px_30px_rgba(59,130,246,0.3)] hover:shadow-[0_15px_35px_rgba(59,130,246,0.45)] relative group cursor-pointer border border-white/20"
+            className="animate-bob flex items-center gap-3.5 px-6 py-4 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-[0_10px_30px_rgba(59,130,246,0.3)] hover:shadow-[0_15px_35px_rgba(59,130,246,0.45)] relative group cursor-pointer border border-white/20 transition-all duration-300 hover:scale-105 active:scale-95"
           >
             <div className="relative flex items-center justify-center">
               <span className="material-symbols-outlined text-2xl group-hover:scale-110 group-hover:rotate-12 transition-all duration-300">smart_toy</span>
@@ -2144,13 +2134,13 @@ export default function LandingPage() {
               <span className="text-sm font-extrabold tracking-wide select-none">AI Sikobae</span>
               <span className="text-[10px] text-white/95 font-bold flex items-center gap-1.5 select-none">
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                  <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400 animate-pulse"></span>
                 </span>
                 Online
               </span>
             </div>
-          </motion.button>
+          </button>
         )}
       </div>
 

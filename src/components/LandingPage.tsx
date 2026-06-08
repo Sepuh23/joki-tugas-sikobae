@@ -741,7 +741,8 @@ export default function LandingPage() {
   // Safe formatting helpers for site settings links to prevent startsWith/replace exceptions
   const safeWhatsapp = siteSettings.whatsapp || "";
   const safeInstagram = siteSettings.instagram || "";
-  const formattedWhatsapp = safeWhatsapp.startsWith("0") ? "62" + safeWhatsapp.slice(1) : safeWhatsapp;
+  const cleanWhatsapp = safeWhatsapp.replace(/\D/g, "");
+  const formattedWhatsapp = cleanWhatsapp.startsWith("0") ? "62" + cleanWhatsapp.slice(1) : (cleanWhatsapp || "6285950077731");
   const formattedInstagram = safeInstagram.replace(/^@/, "");
 
   return (
@@ -756,7 +757,16 @@ export default function LandingPage() {
             whileHover={{ scale: 1.05 }}
             className="flex items-center gap-2 group cursor-pointer"
           >
-            <span className="plane-icon text-2xl group-hover:rotate-12 transition-transform duration-300">✈️</span>
+            {siteSettings.logo && (siteSettings.logo.startsWith("data:") || siteSettings.logo.startsWith("http")) ? (
+              <img 
+                src={siteSettings.logo} 
+                alt="Logo" 
+                className="h-8 max-w-[124px] object-contain rounded-lg transition-transform duration-300 group-hover:scale-105"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <span className="plane-icon text-2xl group-hover:rotate-12 transition-transform duration-300">✈️</span>
+            )}
             <span className="font-display font-extrabold text-lg md:text-xl lg:text-2xl bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
               {siteSettings.websiteName}
             </span>
@@ -1016,7 +1026,7 @@ export default function LandingPage() {
                 )}
                 <div className="flex flex-col gap-2 mt-auto">
                   <a 
-                    href={service.whatsappLink} 
+                    href={service.whatsappLink ? service.whatsappLink.replace(/wa\.me\/[0-9]+/, `wa.me/${formattedWhatsapp}`) : `https://wa.me/${formattedWhatsapp}?text=Halo%20Sikobae%20saya%20butuh%20layanan%20${encodeURIComponent(service.title)}`}
                     target="_blank"
                     referrerPolicy="no-referrer"
                     className="w-full py-2 bg-primary/10 hover:bg-primary/25 text-primary rounded-full text-xs font-bold flex justify-center items-center gap-1.5 transition"
@@ -1267,7 +1277,17 @@ export default function LandingPage() {
         <div className="w-full md:max-w-[900px] lg:max-w-[1200px] [@media(min-width:1440px)]:max-w-[1400px] [@media(min-width:1600px)]:max-w-[1600px] mx-auto px-4 md:px-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-on-surface">
           <div>
             <div className="flex items-center gap-2 text-primary font-extrabold text-lg mb-2">
-              <span className="text-xl">✈️</span> {siteSettings.websiteName}
+              {siteSettings.logo && (siteSettings.logo.startsWith("data:") || siteSettings.logo.startsWith("http")) ? (
+                <img 
+                  src={siteSettings.logo} 
+                  alt="Logo" 
+                  className="h-7 max-w-[100px] object-contain rounded bg-white/45 p-0.5"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className="text-xl">✈️</span>
+              )}
+              <span>{siteSettings.websiteName}</span>
             </div>
             <p className="text-sm text-on-surface-variant">Solusi akademik terpercaya untuk kesuksesan belajar mahasiswa.</p>
             <p className="text-xs text-on-surface-variant mt-4">© 2026 {siteSettings.websiteName}. All rights reserved.</p>

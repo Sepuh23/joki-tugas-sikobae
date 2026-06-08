@@ -95,8 +95,8 @@ function broadcastAdminNotification(title: string, description: string, session:
 app.use(compression());
 
 // Body Parsers
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "15mb" }));
+app.use(express.urlencoded({ limit: "15mb", extended: true }));
 
 // Global Request Logger for debugging (excludes static and bundler files to reduce noise)
 app.use((req, res, next) => {

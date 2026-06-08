@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, useState, useEffect } from "react";
 
 interface SidebarProps {
   currentView: string;
@@ -21,6 +21,24 @@ export default function Sidebar({
   userRole = "Super Admin",
   userPermissions
 }: SidebarProps) {
+  const [siteBrand, setSiteBrand] = useState({
+    websiteName: "Sikobae",
+    logo: "spa"
+  });
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.websiteName) {
+          setSiteBrand({
+            websiteName: data.websiteName,
+            logo: data.logo || "spa"
+          });
+        }
+      })
+      .catch(err => console.error("Error loading sidebar settings", err));
+  }, [currentView]);
   const rawMenuItems = [
     { id: "dashboard", label: "Dashboard", symbol: "dashboard", permissionKey: "dashboard" },
     { id: "users", label: "User Management", symbol: "group", permissionKey: "users" },
@@ -56,13 +74,23 @@ export default function Sidebar({
         {/* Brand logo header with close button on mobile */}
         <div className="mb-8 px-2 flex items-center justify-between select-none">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-primary font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>
-                spa
-              </span>
+            <div className="w-9 h-9 rounded-xl bg-primary-container/10 border border-primary/20 overflow-hidden flex items-center justify-center shrink-0">
+              {siteBrand.logo && (siteBrand.logo.startsWith("data:") || siteBrand.logo.startsWith("http")) ? (
+                <img 
+                  src={siteBrand.logo} 
+                  alt="Site Logo" 
+                  className="w-full h-full object-contain p-1"
+                />
+              ) : (
+                <span className="material-symbols-outlined text-primary text-xl font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  {siteBrand.logo || "spa"}
+                </span>
+              )}
             </div>
             <div>
-              <h1 className="font-display font-extrabold text-base text-primary leading-tight">Sikobae</h1>
+              <h1 className="font-display font-extrabold text-[#0D1B2A] dark:text-white text-xs leading-tight truncate max-w-[120px]" title={siteBrand.websiteName}>
+                {siteBrand.websiteName}
+              </h1>
               <p className="font-sans text-[10px] text-on-surface-variant font-medium tracking-wide">Premium SaaS Admin</p>
             </div>
           </div>

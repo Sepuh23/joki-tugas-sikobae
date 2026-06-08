@@ -280,17 +280,153 @@ export default function PlatformSettings({
                   />
                 </div>
 
-                {/* Logo icon */}
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-on-surface font-sans">Logo Icon ID (Material Name)</label>
-                  <input
-                    type="text"
-                    required
-                    value={logo}
-                    onChange={(e) => setLogo(e.target.value)}
-                    className="bg-slate-50 border border-transparent rounded-xl py-3 px-4 focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs text-on-surface outline-none font-mono"
-                    placeholder="e.g., spa"
-                  />
+                {/* Logo Section supporting both Manual Upload & Material Icon Symbol */}
+                <div className="flex flex-col gap-2 border border-slate-200/60 p-4 rounded-2xl bg-slate-50/20">
+                  <span className="text-xs font-bold text-on-surface font-sans">Logo Website / Brand</span>
+                  
+                  {/* Selector Mode Tabs */}
+                  <div className="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // Switch to symbol state
+                        if (logo.startsWith("data:") || logo.startsWith("http")) {
+                          setLogo("spa");
+                        }
+                      }}
+                      className={`py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${
+                        !(logo.startsWith("data:") || logo.startsWith("http"))
+                          ? "bg-white text-primary shadow-xs"
+                          : "text-on-surface-variant hover:text-on-surface"
+                      }`}
+                    >
+                      Icon Symbol ID
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // Keep or set placeholder logo image if not yet configured
+                        if (!(logo.startsWith("data:") || logo.startsWith("http"))) {
+                          setLogo(""); // Will show drop trigger
+                        }
+                      }}
+                      className={`py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${
+                        (logo.startsWith("data:") || logo.startsWith("http"))
+                          ? "bg-white text-primary shadow-xs"
+                          : "text-on-surface-variant hover:text-on-surface"
+                      }`}
+                    >
+                      Upload Gambar Manual
+                    </button>
+                  </div>
+
+                  {/* Mode 1 - Text Symbol */}
+                  {!(logo.startsWith("data:") || logo.startsWith("http")) ? (
+                    <div className="flex flex-col gap-2 mt-1">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center shrink-0 border border-primary/10">
+                          <span className="material-symbols-outlined text-primary font-bold">
+                            {logo || "spa"}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <input
+                            type="text"
+                            required
+                            value={logo}
+                            onChange={(e) => setLogo(e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200/50 rounded-xl py-2 px-3 focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs font-mono outline-none"
+                            placeholder="e.g., spa, flight, terminal"
+                          />
+                        </div>
+                      </div>
+                      <span className="text-[9px] text-on-surface-variant leading-normal">
+                        Masukkan nama Google Material Icon (seperti <b>spa</b>, <b>terminal</b>, <b>flight</b>, dll).
+                      </span>
+                    </div>
+                  ) : (
+                    // Mode 2 - Upload Manual Image
+                    <div className="flex flex-col gap-2.5 mt-1">
+                      {logo && (logo.startsWith("data:") || logo.startsWith("http")) ? (
+                        <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-100">
+                          <div className="w-12 h-12 rounded-lg overflow-hidden bg-slate-50 border border-slate-200/50 flex items-center justify-center shrink-0">
+                            <img
+                              src={logo}
+                              alt="Logo Upload"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-[10px] font-bold text-on-surface truncate">Logo Kustom</p>
+                            <p className="text-[9px] text-green-600 font-semibold">Telah diunggah & aktif</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setLogo("spa")}
+                            className="p-1 px-2 text-[9px] font-bold bg-red-50 text-red-600 hover:bg-red-100 transition rounded-lg cursor-pointer"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      ) : (
+                        <div
+                          onDragOver={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const files = e.dataTransfer.files;
+                            if (files && files.length > 0) {
+                              const file = files[0];
+                              if (file.type.startsWith("image/")) {
+                                const reader = new FileReader();
+                                reader.onload = (event) => {
+                                  if (event.target?.result) {
+                                    setLogo(event.target.result as string);
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }
+                          }}
+                          onClick={() => {
+                            const inputEle = document.getElementById("manual-logo-picker");
+                            if (inputEle) {
+                              inputEle.click();
+                            }
+                          }}
+                          className="border border-dashed border-slate-300 hover:border-primary/55 hover:bg-slate-50 transition rounded-xl p-4 flex flex-col items-center justify-center text-center cursor-pointer min-h-[90px]"
+                        >
+                          <input
+                            id="manual-logo-picker"
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const files = e.target.files;
+                              if (files && files.length > 0) {
+                                const file = files[0];
+                                const reader = new FileReader();
+                                reader.onload = (event) => {
+                                  if (event.target?.result) {
+                                    setLogo(event.target.result as string);
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                          />
+                          <span className="material-symbols-outlined text-slate-400 text-xl mb-1">
+                            cloud_upload
+                          </span>
+                          <p className="text-[10px] font-bold text-on-surface">Pilih file logo atau seret</p>
+                          <p className="text-[8px] text-on-surface-variant mt-0.5">PNG, JPG, SVG, WebP (maks 5MB)</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

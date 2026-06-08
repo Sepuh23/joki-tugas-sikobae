@@ -426,7 +426,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
             <div className="p-4 md:p-5 border-b border-[#c1c7d3]/30 flex justify-between items-center bg-white/50 overflow-hidden shrink-0 select-none">
               <div className="flex items-center gap-3 min-w-0 flex-1 mr-4">
                 <div className="w-10 h-10 rounded-full bg-primary-container flex-shrink-0 flex items-center justify-center font-bold text-sm text-primary">
-                  {(selectedSession.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
+                  {(selectedSession?.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                 </div>
                 <div className="text-left min-w-0">
                   <h2 className="font-display font-extrabold text-sm text-primary leading-tight truncate">{selectedSession.userName}</h2>
@@ -477,7 +477,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
                   
                   {m.sender !== "admin" && m.sender !== "system" && (
                     <div className="w-8 h-8 rounded-full bg-[#ecedf5] text-on-surface-variant font-bold text-xs shrink-0 mt-1 flex items-center justify-center">
-                      {(selectedSession.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
+                      {(selectedSession?.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                     </div>
                   )}
 
@@ -510,7 +510,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
               {selectedSession.isUserTyping && (
                 <div className="flex gap-3 text-left justify-start">
                   <div className="w-8 h-8 rounded-full bg-slate-100 text-on-surface-variant font-bold text-xs shrink-0 mt-1 flex items-center justify-center">
-                    {(selectedSession.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
+                    {(selectedSession?.userName || "User").split(/\s+/).filter(Boolean).map(w => w ? w[0] : "").join("").slice(0, 2).toUpperCase()}
                   </div>
                   <div className="max-w-[70%] text-xs">
                     <div className="p-3 bg-slate-200/50 text-on-surface-variant italic rounded-2xl rounded-tl-sm animate-pulse border border-slate-200">
@@ -531,7 +531,16 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
                   <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-xl border border-outline-variant/15 select-none animate-fade-in">
                     <p className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
                       <span className="material-symbols-outlined text-base animate-pulse">lock</span>
-                      Click "Admin Takeover" above to reply to {selectedSession.userName}'s conversation
+                      Click "Admin Takeover" above to reply to {selectedSession?.userName || "User"}'s conversation
+                    </p>
+                  </div>
+                )}
+
+                {selectedSession.status === "closed" && (
+                  <div className="absolute inset-0 bg-slate-50/80 backdrop-blur-[1px] z-10 flex items-center justify-center rounded-xl border border-slate-200 select-none animate-fade-in">
+                    <p className="text-xs font-bold text-slate-500 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-base">lock_person</span>
+                      Sesi percakapan ini telah selesai / ditutup oleh Admin.
                     </p>
                   </div>
                 )}
@@ -572,7 +581,7 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
       </div>
 
       {/* 3. RIGHT PANEL: Client properties & AI classifier */}
-      <div className="w-72 flex flex-col gap-6 flex-shrink-0 text-left overflow-y-auto custom-scrollbar pr-0.5 select-none h-full h-screen">
+      <div className="w-72 flex flex-col gap-6 flex-shrink-0 text-left overflow-y-auto custom-scrollbar pr-0.5 select-none h-full">
         
         {selectedSession ? (
           <>

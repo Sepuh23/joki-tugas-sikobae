@@ -819,6 +819,9 @@ export default function LandingPage() {
                 alt="Logo" 
                 className="h-8 max-w-[124px] object-contain rounded-lg transition-transform duration-300 group-hover:scale-105"
                 referrerPolicy="no-referrer"
+                fetchPriority="high"
+                width={32}
+                height={32}
               />
             ) : (
               <span className="plane-icon text-2xl group-hover:rotate-12 transition-transform duration-300">✈️</span>
@@ -925,13 +928,13 @@ export default function LandingPage() {
                 animate={{ x: 0 }}
                 exit={{ x: "100%" }}
                 transition={{ type: "spring", damping: 25, stiffness: 220 }}
-                className="fixed top-0 bottom-0 right-0 w-[300px] sm:w-[320px] bg-white/95 dark:bg-[#0c1322]/95 backdrop-blur-xl z-[150] shadow-2xl border-l border-slate-200/40 dark:border-slate-800/40 flex flex-col p-6 lg:hidden"
+                className="fixed top-0 bottom-0 right-0 w-[300px] sm:w-[320px] bg-white text-slate-800 dark:bg-[#0b1329] dark:text-slate-200 backdrop-blur-xl z-[150] shadow-2xl border-l border-slate-200/40 dark:border-slate-800/40 flex flex-col p-6 lg:hidden"
               >
                 {/* Header */}
                 <div className="flex justify-between items-center mb-8 border-b border-slate-200 dark:border-slate-800/60 pb-5 select-none">
                   <div className="flex items-center gap-3">
                     {siteSettings?.logo && (siteSettings.logo.startsWith("data:") || siteSettings.logo.startsWith("http")) ? (
-                      <img src={siteSettings.logo} alt="Sikobae Logo" className="w-8 h-8 object-contain rounded" />
+                      <img src={siteSettings.logo} alt="Sikobae Logo" className="w-8 h-8 object-contain rounded" fetchPriority="high" width={32} height={32} />
                     ) : (
                       <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
                         <Sparkles className="w-4 h-4" />
@@ -958,7 +961,7 @@ export default function LandingPage() {
                         key={link.name}
                         href={link.href} 
                         onClick={() => setIsMobileMenuOpen(false)} 
-                        className="group flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200 ease-in-out text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 active:scale-[0.98] cursor-pointer"
+                        className="group flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200 ease-in-out text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-slate-800/40 hover:translate-x-1 active:scale-[0.98] cursor-pointer"
                       >
                         <div className="text-cyan-600 dark:text-cyan-400 group-hover:text-primary dark:group-hover:text-cyan-300 transition-colors duration-200">
                           <LinkIcon className="w-[18px] h-[18px]" strokeWidth={2.5} />
@@ -1592,6 +1595,9 @@ export default function LandingPage() {
                   alt="Logo" 
                   className="h-7 max-w-[100px] object-contain rounded bg-white/45 p-0.5"
                   referrerPolicy="no-referrer"
+                  loading="lazy"
+                  width={100}
+                  height={28}
                 />
               ) : (
                 <span className="text-xl">✈️</span>
@@ -1816,6 +1822,7 @@ export default function LandingPage() {
                         onClick={() => setChatOpen(false)}
                         className="p-2 hover:bg-white/20 rounded-full transition"
                         title="Close"
+                        aria-label="Tutup menu chat"
                       >
                         <span className="material-symbols-outlined text-lg">close</span>
                       </button>
@@ -2121,21 +2128,21 @@ export default function LandingPage() {
         {!chatOpen && (
           <button 
             onClick={() => { setChatOpen(true); setShowWelcomeBubble(false); }}
-            className="animate-bob flex items-center gap-3.5 px-6 py-4 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-[0_10px_30px_rgba(59,130,246,0.3)] hover:shadow-[0_15px_35px_rgba(59,130,246,0.45)] relative group cursor-pointer border border-white/20 transition-all duration-300 hover:scale-105 active:scale-95"
+            className="animate-bob flex items-center gap-3.5 px-6 py-4 bg-slate-50 dark:bg-slate-800/90 text-slate-800 dark:text-slate-100 rounded-full shadow-[0_10px_30px_rgba(59,130,246,0.3)] hover:shadow-[0_15px_35px_rgba(59,130,246,0.45)] relative group cursor-pointer border border-slate-200 dark:border-slate-700 transition-all duration-300 hover:scale-105 active:scale-95 backdrop-blur-md"
           >
             <div className="relative flex items-center justify-center">
-              <span className="material-symbols-outlined text-2xl group-hover:scale-110 group-hover:rotate-12 transition-all duration-300">smart_toy</span>
+              <span className="material-symbols-outlined text-2xl group-hover:scale-110 group-hover:rotate-12 transition-all duration-300 text-blue-500 dark:text-cyan-400">smart_toy</span>
               <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-white dark:border-slate-900"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500 border border-white dark:border-slate-800"></span>
               </span>
             </div>
             <div className="flex flex-col items-start leading-none gap-1">
               <span className="text-sm font-extrabold tracking-wide select-none">AI Sikobae</span>
-              <span className="text-[10px] text-white/95 font-bold flex items-center gap-1.5 select-none">
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1.5 select-none">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400 animate-pulse"></span>
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500 animate-pulse"></span>
                 </span>
                 Online
               </span>

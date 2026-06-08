@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, FormEvent, MouseEvent } from "react";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { Home, Briefcase, MessageSquare, Phone, X, ChevronRight, Sparkles, MessageCircle } from "lucide-react";
 import { Testimonial, ChatSession, ChatMessage, Service } from "../types";
 import TestimonialCarousel from "./TestimonialCarousel";
 // @ts-ignore
@@ -47,6 +48,14 @@ export default function LandingPage() {
 
   // Mobile detection for chat widget
   const [isMobile, setIsMobile] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [hoveredMenuIdx, setHoveredMenuIdx] = useState<number | null>(null);
+  const mobileLinks = [
+    { href: "#", name: "Beranda", icon: Home },
+    { href: "#services", name: "Jasa", icon: Briefcase },
+    { href: "#testimonials", name: "Testimoni", icon: MessageSquare },
+    { href: "#contact", name: "Kontak", icon: Phone },
+  ];
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
@@ -889,11 +898,8 @@ export default function LandingPage() {
 
             {/* Mobile Hamburger toggle */}
             <button 
-              onClick={() => {
-                const sheet = document.getElementById("mobile-menu-sheet");
-                sheet?.classList.toggle("-translate-x-full");
-              }}
-              className="lg:hidden p-2 text-on-surface-variant hover:bg-slate-100 rounded-lg cursor-pointer"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="lg:hidden p-2 text-on-surface-variant hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg cursor-pointer flex items-center justify-center transition-colors"
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
@@ -901,39 +907,134 @@ export default function LandingPage() {
         </div>
 
         {/* Mobile Menu Slide Sheet */}
-        <div 
-          id="mobile-menu-sheet"
-          className="fixed inset-0 bg-white dark:bg-[#0F172A] z-60 transform -translate-x-full transition-transform duration-300 flex flex-col p-6 lg:hidden"
-        >
-          <div className="flex justify-between items-center mb-8">
-            <span className="font-display font-extrabold text-xl text-primary">Sikobae Menu</span>
-            <button 
-              onClick={() => {
-                document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full");
-              }}
-              className="p-2 text-on-surface-variant"
-            >
-              <span className="material-symbols-outlined">close</span>
-            </button>
-          </div>
-          
-          <div className="flex flex-col gap-6 font-semibold">
-            <a href="#" onClick={() => document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full")} className="text-lg py-2 border-b border-slate-100 dark:border-slate-800">Beranda</a>
-            <a href="#services" onClick={() => document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full")} className="text-lg py-2 border-b border-slate-100 dark:border-slate-800">Layanan</a>
-            <a href="#testimonials" onClick={() => document.getElementById("mobile-menu-sheet")?.classList.add("-translate-x-full")} className="text-lg py-2 border-b border-slate-100 dark:border-slate-800">Testimoni</a>
-          </div>
+        <AnimatePresence>
+          {isMobileMenuOpen && (
+            <>
+              {/* Backdrop Blur Overlay */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="fixed inset-0 bg-slate-950/60 backdrop-blur-md z-[145] lg:hidden"
+              />
 
-          <div className="mt-auto pb-10">
-            <a 
-              href={`https://wa.me/${formattedWhatsapp}`} 
-              target="_blank"
-              referrerPolicy="no-referrer"
-              className="w-full bg-gradient-to-r from-primary to-secondary text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg"
-            >
-              <span className="material-symbols-outlined">chat</span> {siteSettings.heroButtonText}
-            </a>
-          </div>
-        </div>
+              {/* Sidebar Menu Sliding Drawer */}
+              <motion.div
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "spring", damping: 25, stiffness: 220 }}
+                className="fixed top-0 bottom-0 right-0 w-[300px] sm:w-[320px] bg-white/95 dark:bg-[#0c1322]/95 backdrop-blur-xl z-[150] shadow-2xl border-l border-slate-200/40 dark:border-slate-800/40 flex flex-col p-6 lg:hidden"
+              >
+                {/* Header */}
+                <div className="flex justify-between items-center mb-8 border-b border-slate-150/80 dark:border-slate-800/60 pb-5 select-none">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-md">
+                      <Sparkles className="w-4.5 h-4.5 animate-pulse" />
+                    </div>
+                    <span className="font-display font-extrabold text-lg bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                      Sikobae Menu
+                    </span>
+                  </div>
+                  <button 
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-850 rounded-full flex items-center justify-center transition-all cursor-pointer hover:rotate-90 duration-300 font-bold"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                
+                {/* Navigation Links with stagger */}
+                <div className="flex flex-col gap-2 relative">
+                  {mobileLinks.map((link, idx) => {
+                    const LinkIcon = link.icon;
+                    const isHovered = hoveredMenuIdx === idx;
+                    return (
+                      <motion.div
+                        key={link.name}
+                        initial={{ opacity: 0, x: 25 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: idx * 0.06 }}
+                        className="relative"
+                        onMouseEnter={() => setHoveredMenuIdx(idx)}
+                        onMouseLeave={() => setHoveredMenuIdx(null)}
+                      >
+                        <a 
+                          href={link.href} 
+                          onClick={() => setIsMobileMenuOpen(false)} 
+                          className="relative z-10 w-full px-4 py-3.5 rounded-xl flex items-center justify-between group transition-all"
+                        >
+                          <div className="flex items-center gap-4">
+                            {/* Accent indicator glow left border */}
+                            <div className={`absolute left-0 top-1/4 bottom-1/4 w-1 rounded-r bg-primary transition-all duration-300 origin-left scale-y-0 ${isHovered ? 'scale-y-100 opacity-100' : 'opacity-0'}`} />
+                            
+                            <div className={`p-2 rounded-lg transition-all duration-300 ${
+                              isHovered 
+                                ? "bg-primary/20 text-primary scale-110 shadow-[0_0_15px_rgba(var(--color-primary-rgb),0.2)]" 
+                                : "bg-slate-100 dark:bg-slate-850 text-slate-500 dark:text-slate-400"
+                            }`}>
+                              <LinkIcon className="w-4.5 h-4.5" />
+                            </div>
+                            <span className={`font-semibold text-sm transition-all duration-300 ${
+                              isHovered
+                                ? "text-primary translate-x-1 font-bold"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}>
+                              {link.name}
+                            </span>
+                          </div>
+                          
+                          <ChevronRight className={`w-4 h-4 transition-all duration-300 ${
+                            isHovered 
+                              ? "text-primary translate-x-0.5 opacity-100" 
+                              : "text-slate-400 dark:text-slate-500 opacity-60"
+                          }`} />
+                        </a>
+
+                        {/* Premium mobile background hover highlight capsule */}
+                        <AnimatePresence>
+                          {isHovered && (
+                            <motion.div
+                              layoutId="mobileMenuHover"
+                              initial={{ opacity: 0, scale: 0.95 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ type: "spring", stiffness: 350, damping: 25 }}
+                              className="absolute inset-0 bg-slate-100/60 dark:bg-slate-850/60 rounded-xl pointer-events-none z-0"
+                            />
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+
+                {/* Bottom CTA Button */}
+                <div className="mt-auto pb-6">
+                  <motion.a 
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    href={`https://wa.me/${formattedWhatsapp}`} 
+                    target="_blank"
+                    referrerPolicy="no-referrer"
+                    className="relative w-full overflow-hidden bg-gradient-to-r from-primary via-[#4f46e5] to-secondary text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-[0_4px_20px_rgba(59,130,246,0.3)] hover:shadow-[0_10px_30px_rgba(59,130,246,0.5)] active:scale-[0.98] transition-all group duration-300 cursor-pointer"
+                  >
+                    {/* Pulsing light effect */}
+                    <span className="absolute inset-0 bg-white/10 rounded-xl opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 pointer-events-none" />
+                    
+                    {/* Linear swipe shimmer accent */}
+                    <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-in-out pointer-events-none" />
+                    
+                    <MessageCircle className="w-5 h-5 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300" /> 
+                    <span className="tracking-wide">{siteSettings.heroButtonText}</span>
+                  </motion.a>
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
       </nav>
 
       {/* ══════════ HERO SECTION ══════════ */}
@@ -2059,22 +2160,38 @@ export default function LandingPage() {
         )}
 
         {!chatOpen && (
-          <button 
+          <motion.button 
+            animate={{
+              y: [0, -6, 0]
+            }}
+            transition={{
+              duration: 4,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={() => { setChatOpen(true); setShowWelcomeBubble(false); }}
-            className={`flex items-center gap-3 px-5 py-3.5 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 relative group cursor-pointer border border-white/20`}
+            className="flex items-center gap-3.5 px-6 py-4 bg-gradient-to-br from-primary to-secondary text-white rounded-full shadow-[0_10px_30px_rgba(59,130,246,0.3)] hover:shadow-[0_15px_35px_rgba(59,130,246,0.45)] relative group cursor-pointer border border-white/20"
           >
-            <div className="relative">
-              <span className="material-symbols-outlined text-2xl group-hover:rotate-12 transition">smart_toy</span>
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 border-2 border-primary rounded-full"></span>
-            </div>
-            <div className="flex flex-col items-start leading-none">
-              <span className="text-sm font-extrabold">AI Sikobae</span>
-              <span className="text-[10px] opacity-80 font-bold flex items-center gap-1 mt-0.5">
-                <span className="w-1 h-1 bg-green-400 rounded-full animate-pulse"></span> Online
+            <div className="relative flex items-center justify-center">
+              <span className="material-symbols-outlined text-2xl group-hover:scale-110 group-hover:rotate-12 transition-all duration-300">smart_toy</span>
+              <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500 border border-white dark:border-slate-900"></span>
               </span>
             </div>
-            <span className="absolute inset-0 rounded-full bg-primary/20 animate-ping opacity-40 pointer-events-none"></span>
-          </button>
+            <div className="flex flex-col items-start leading-none gap-1">
+              <span className="text-sm font-extrabold tracking-wide select-none">AI Sikobae</span>
+              <span className="text-[10px] text-white/95 font-bold flex items-center gap-1.5 select-none">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                </span>
+                Online
+              </span>
+            </div>
+          </motion.button>
         )}
       </div>
 

@@ -226,13 +226,50 @@
     "testimonialsSubtitle": "Lebih dari 1,000+ mahasiswa terdaftar puas dengan layanan konseling akademik kami.",
     "ctaTitle": "Sudah Siap Menyelesaikan Tugasmu?",
     "ctaDescription": "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
-    "ctaButtonText": "Chat WhatsApp Sekarang"
+    "ctaButtonText": "Chat WhatsApp Sekarang",
+    "stat1Value": "5,000+",
+    "stat1Label": "Order Selesai",
+    "stat2Value": "4.9/5",
+    "stat2Label": "Rating Kepuasan",
+    "animationStyle": "float"
   },
   "aiSettings": {
     "provider": "Gemini",
     "apiKey": "",
     "model": "gemini-3.5-flash",
-    "systemPrompt": "You are Sikobae AI, an academic expert chatbot representing \"JokiTugas Sikobae\", an premium academic assistance platform.\nWe provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).\nRespond professionally, in friendly Indonesian, and keep the answer short and structured.\nBriefly answer their question and encourage them to click \"Hubungi Admin\" for a customized order."
+    "systemPrompt": "You are Sikobae AI, an academic expert chatbot representing \"JokiTugas Sikobae\", an premium academic assistance platform.\nWe provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).\nRespond professionally, in friendly Indonesian, and keep the answer short and structured.\nBriefly answer their question and encourage them to click \"Hubungi Admin\" for a customized order.",
+    "trainingRules": [
+      {
+        "id": "tr-1",
+        "trigger": "halo",
+        "response": "Halo Kak [nama]! Ada yang bisa Sikobae AI bantu hari ini terkait tugas kuliah kakak? Kami siap membantu pembuatan makalah, coding, s.d ppt premium lho! 😊"
+      },
+      {
+        "id": "tr-2",
+        "trigger": "harga",
+        "response": "Untuk harga di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]! Berikut harga dasar kami: 📑 Makalah/Dokumen mulai IDR 30k (bebas revisi), 💻 Coding mulai IDR 135k (dibantu setup & deploy), 🎨 Desain mulai IDR 50k, 📊 Presentasi Canva mulai IDR 50k! Silakan hubungi admin via WhatsApp atau klik tombol Hubungi Admin untuk penawaran atau nego lebih lanjut ya! 😊"
+      },
+      {
+        "id": "tr-3",
+        "trigger": "biaya",
+        "response": "Biaya pengerjaan tugas di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]:\n- 📑 Makalah/Dokumen mulai IDR 30k\n- 💻 Coding mulai IDR 135k\n- 🎨 Desain mulai IDR 50k\n- 📊 Presentasi/Canva mulai IDR 50k\nHarga final disesuaikan dengan kerumitan & deadline. Ada tugas yang bisa kami hitungkan biayanya? 😊"
+      },
+      {
+        "id": "tr-4",
+        "trigger": "aman",
+        "response": "Keamanan dan kerahasiaan data Kak [nama] dijamin 100% aman! Data personal, email, nama universitas, maupun detail tugas tidak akan pernah kami sebarluaskan. Privasi adalah prioritas utama kami di JokiTugas Sikobae. 🔒"
+      },
+      {
+        "id": "tr-5",
+        "trigger": "revisi",
+        "response": "Tenang saja Kak [nama], kami memberikan Garansi Revisi Gratis jika hasil tugas yang kami selesaikan belum memenuhi instruksi pengerjaan awal yang Kakak berikan. Kami berkomitmen menjaga kepuasan Kakak! 🤝"
+      },
+      {
+        "id": "tr-6",
+        "trigger": "bayar",
+        "response": "Pembayaran di JokiTugas Sikobae sangat fleksibel, Kak [nama]! Bisa dibayar lunas di depan, atau menggunakan sistem Down Payment (DP) terlebih dahulu untuk mulai pengerjaan, dan sisa pelunasan dibayarkan setelah tugas selesai kami kerjakan. Kami menerima Transfer Bank, E-Wallet (Dana/OVO/GoPay/ShopeePay) & QRIS. 💳"
+      }
+    ]
   },
   "testimonials": [
     {
@@ -354,6 +391,133 @@
   ],
   "chatSessions": [
     {
+      "id": "chat-1780928536124",
+      "userName": "farel",
+      "userEmail": "ajkafj",
+      "lastMessage": "Halo Kak farel! Siap, tugas asisten Sikobae akan mengevaluasi permintaan Kakak. Untuk memudahkan Admin, kapan **Deadline** tugas ini harus dikumpulkan? (e.g., Besok Pagi, 3 Hari Lagi, atau Tanggal Spesifik)",
+      "requestType": "Academic Advisory",
+      "status": "ai_mode",
+      "timestamp": "2:22 PM",
+      "dateStr": "2026-06-08T14:22:16.191Z",
+      "messages": [
+        {
+          "id": "msg-sys-1780928536124",
+          "text": "Chat started at 2:22 PM",
+          "sender": "system",
+          "timestamp": "2:22 PM"
+        },
+        {
+          "id": "msg-usr-1780928536124",
+          "text": "Berapa estimasi harga pembuatan makalah?",
+          "sender": "user",
+          "timestamp": "2:22 PM"
+        },
+        {
+          "id": "msg-1780928536191-64",
+          "text": "Halo Kak farel! Siap, tugas asisten Sikobae akan mengevaluasi permintaan Kakak. Untuk memudahkan Admin, kapan **Deadline** tugas ini harus dikumpulkan? (e.g., Besok Pagi, 3 Hari Lagi, atau Tanggal Spesifik)",
+          "sender": "ai",
+          "timestamp": "2:22 PM"
+        }
+      ]
+    },
+    {
+      "id": "chat-1780927868537",
+      "userName": "farel",
+      "userEmail": "ajkafj",
+      "lastMessage": "Menghubungi Admin...",
+      "requestType": "Academic Advisory",
+      "status": "ai_mode",
+      "timestamp": "2:11 PM",
+      "dateStr": "2026-06-08T14:11:24.841Z",
+      "messages": [
+        {
+          "id": "msg-sys-1780927868538",
+          "text": "Chat started at 2:11 PM",
+          "sender": "system",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-usr-1780927868538",
+          "text": "halo",
+          "sender": "user",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927868589-75",
+          "text": "Halo Kak ! Siap, tugas asisten Sikobae akan mengevaluasi permintaan Kakak. Untuk memudahkan Admin, kapan **Deadline** tugas ini harus dikumpulkan? (e.g., Besok Pagi, 3 Hari Lagi, atau Tanggal Spesifik)",
+          "sender": "ai",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927870483-75",
+          "text": "Berapa estimasi harga pembuatan makalah?",
+          "sender": "user",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927870543-56",
+          "text": "Diterima. Untuk **Mata Kuliah / Subjek** apa tugas ini dikerjakan? (e.g. Akuntansi Biaya, Algoritma, atau Hukum Perdata)",
+          "sender": "ai",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927873468-14",
+          "text": "Bagaimana cara order tugas di Sikobae?",
+          "sender": "user",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927873567-47",
+          "text": "Oke, subjek Bagaimana cara order tugas di Sikobae? sudah tercatat. Seberapa **Sulit** tugas ini menurut Kakak? (Mudah / Sedang / Sangat Rumit)",
+          "sender": "ai",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927878342-29",
+          "text": "Apa saja layanan utama yang ditawarkan Sikobae?",
+          "sender": "user",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927878394-4",
+          "text": "Terakhir, apakah ada **Instruksi Tambahan** khusus dari dosen? Jika ada file pendamping, nanti bisa dikirim ke Admin CS. Silakan ketik detailnya di sini, Kak.",
+          "sender": "ai",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927881302-98",
+          "text": "Apa saja layanan utama yang ditawarkan Sikobae?",
+          "sender": "user",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-1780927884764-62",
+          "text": "RINGKASAN TIKET KONSULTASI\n- Deskripsi: halo\n- Deadline: Berapa estimasi harga pembuatan makalah?\n- Subjek: Bagaimana cara order tugas di Sikobae?\n- Kesulitan: Apa saja layanan utama yang ditawarkan Sikobae?\n- Catatan: Apa saja layanan utama yang ditawarkan Sikobae?",
+          "sender": "system",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-sys-contact-1780927884840",
+          "text": "User requested human admin takeover.",
+          "sender": "system",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-sys-alert-1780927884840",
+          "text": "🔴 Sedang menghubungi admin... Mohon tunggu beberapa saat.",
+          "sender": "system",
+          "timestamp": "2:11 PM"
+        },
+        {
+          "id": "msg-sys-release-1780927886790",
+          "text": "🟡 Admin meninggalkan percakapan. AI kembali aktif.",
+          "sender": "system",
+          "timestamp": "2:11 PM"
+        }
+      ],
+      "isUserTyping": false
+    },
+    {
       "id": "session-budi",
       "userName": "Budi Santoso",
       "userEmail": "budi.s@university.ac.id",
@@ -451,6 +615,34 @@
     }
   ],
   "activityLogs": [
+    {
+      "id": "act-chat-init-1780928536124",
+      "title": "farel",
+      "description": "Started new AI support thread",
+      "ago": "Just now",
+      "type": "chat"
+    },
+    {
+      "id": "act-release-1780927886790",
+      "title": "farel",
+      "description": "Admin released conversation. Returned to AI mode.",
+      "ago": "Just now",
+      "type": "handoff"
+    },
+    {
+      "id": "act-contact-admin-1780927884841",
+      "title": "farel",
+      "description": "farel opened a support ticket (Waiting Admin)",
+      "ago": "Just now",
+      "type": "handoff"
+    },
+    {
+      "id": "act-chat-init-1780927868538",
+      "title": "farel",
+      "description": "Started new AI support thread",
+      "ago": "Just now",
+      "type": "chat"
+    },
     {
       "id": "act-1",
       "title": "budi.s@university.ac.id",
@@ -599,13 +791,13 @@
       "errorName": "Error",
       "message": "WebSocket closed without opened.",
       "origin": "Frontend",
-      "occurrences": 2,
+      "occurrences": 3,
       "affectedUsers": 1,
       "severity": "Error",
       "status": "Active",
       "stackTrace": "Error: WebSocket closed without opened.\n    at WebSocket.<anonymous> (https://ais-dev-rxiisbd3uju4nvnsau6g3x-898956633364.asia-southeast1.run.app/@vite/client:454:22)",
       "urlPath": "/",
-      "timestamp": "2026-06-08T12:52:24.186Z"
+      "timestamp": "2026-06-08T13:01:17.736Z"
     },
     {
       "id": "ERR-1001",

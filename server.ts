@@ -282,8 +282,8 @@ Respond professionally, in friendly Indonesian, and keep the answer short and st
 Briefly answer their question and encourage them to click "Hubungi Admin" for a customized order.`,
   trainingRules: [
     { id: "tr-1", trigger: "halo", response: "Halo Kak [nama]! Ada yang bisa Sikobae AI bantu hari ini terkait tugas kuliah kakak? Kami siap membantu pembuatan makalah, coding, s.d ppt premium lho! 😊" },
-    { id: "tr-2", trigger: "harga", response: "Untuk harga di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]! Mulai dari Rp35.000 saja tergantung tingkat kesulitan dan deadline. Silakan hubungi admin via WhatsApp untuk konsultasi gratis atau nego ya! 📱" },
-    { id: "tr-3", trigger: "biaya", response: "Layanan kami sangat terjangkau mulai dari Rp35.000 saja kok Kak [nama]. Kami menjamin hasil maksimal, bebas plagiasi (turnitin aman), dan dikerjakan oleh tim ahli. Ada tugas yang ingin kami bantu hitungkan harganya?" },
+    { id: "tr-2", trigger: "harga", response: "Untuk harga di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]! Berikut harga dasar kami: 📑 Makalah/Dokumen mulai IDR 30k (bebas revisi), 💻 Coding mulai IDR 135k (dibantu setup & deploy), 🎨 Desain mulai IDR 50k, 📊 Presentasi Canva mulai IDR 50k! Silakan hubungi admin via WhatsApp atau klik tombol Hubungi Admin untuk penawaran atau nego lebih lanjut ya! 😊" },
+    { id: "tr-3", trigger: "biaya", response: "Biaya pengerjaan tugas di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]:\n- 📑 Makalah/Dokumen mulai IDR 30k\n- 💻 Coding mulai IDR 135k\n- 🎨 Desain mulai IDR 50k\n- 📊 Presentasi/Canva mulai IDR 50k\nHarga final disesuaikan dengan kerumitan & deadline. Ada tugas yang bisa kami hitungkan biayanya? 😊" },
     { id: "tr-4", trigger: "aman", response: "Keamanan dan kerahasiaan data Kak [nama] dijamin 100% aman! Data personal, email, nama universitas, maupun detail tugas tidak akan pernah kami sebarluaskan. Privasi adalah prioritas utama kami di JokiTugas Sikobae. 🔒" },
     { id: "tr-5", trigger: "revisi", response: "Tenang saja Kak [nama], kami memberikan Garansi Revisi Gratis jika hasil tugas yang kami selesaikan belum memenuhi instruksi pengerjaan awal yang Kakak berikan. Kami berkomitmen menjaga kepuasan Kakak! 🤝" },
     { id: "tr-6", trigger: "bayar", response: "Pembayaran di JokiTugas Sikobae sangat fleksibel, Kak [nama]! Bisa dibayar lunas di depan, atau menggunakan sistem Down Payment (DP) terlebih dahulu untuk mulai pengerjaan, dan sisa pelunasan dibayarkan setelah tugas selesai kami kerjakan. Kami menerima Transfer Bank, E-Wallet (Dana/OVO/GoPay/ShopeePay) & QRIS. 💳" }
@@ -678,11 +678,37 @@ function logErrorOccurrence(errorName: string, message: string, origin: 'Fronten
 
 // ════════════ PERSISTENCE ENGINE (LOCAL JSON STORAGE) ════════════
 const STORE_PATH = path.join(process.cwd(), "data-store.json");
+const STORE_BACKUP_PATH = path.join(process.cwd(), "data-store-backup.json");
 
 function loadData() {
+  let fileToLoad = STORE_PATH;
+  let useBackup = false;
+
   try {
     if (fs.existsSync(STORE_PATH)) {
-      const parsed = JSON.parse(fs.readFileSync(STORE_PATH, "utf-8"));
+      const raw = fs.readFileSync(STORE_PATH, "utf-8").trim();
+      if (!raw) {
+        throw new Error("data-store.json is empty");
+      }
+      JSON.parse(raw); // verify validity
+    } else if (fs.existsSync(STORE_BACKUP_PATH)) {
+      console.log("[STORAGE] data-store.json not found, but backup exists. Recovering using backup.");
+      fileToLoad = STORE_BACKUP_PATH;
+      useBackup = true;
+    }
+  } catch (err) {
+    console.warn("[STORAGE] main data-store.json is empty or corrupt. Trying to recover using backup...", err);
+    if (fs.existsSync(STORE_BACKUP_PATH)) {
+      fileToLoad = STORE_BACKUP_PATH;
+      useBackup = true;
+    } else {
+      console.error("[STORAGE] Critical: No backup file available to recover from.");
+    }
+  }
+
+  try {
+    if (fs.existsSync(fileToLoad)) {
+      const parsed = JSON.parse(fs.readFileSync(fileToLoad, "utf-8"));
       if (parsed.users) users = parsed.users;
       if (parsed.roles) roles = parsed.roles;
       if (parsed.orders) orders = parsed.orders;
@@ -700,12 +726,17 @@ function loadData() {
       if (parsed.activityLogs) activityLogs = parsed.activityLogs;
       if (parsed.auditLogs) auditLogs = parsed.auditLogs;
       if (parsed.errorLogs) errorLogs = parsed.errorLogs;
-      console.log("[STORAGE] Successfully loaded dynamic state from data-store.json");
+      console.log(`[STORAGE] Successfully loaded dynamic state from ${fileToLoad}`);
+
+      // If we recovered from backup, save it back to main store to fix any corruption instantly
+      if (useBackup) {
+        saveData();
+      }
     } else {
-      console.log("[STORAGE] No data-store.json found, using defaults");
+      console.log("[STORAGE] No data-store.json or backup found, using defaults");
     }
   } catch (err) {
-    console.error("[STORAGE] Failed to load data-store.json", err);
+    console.error("[STORAGE] Severe fatal error: Failed to parse both main and backup storage. Falling back to defaults.", err);
   }
 }
 
@@ -724,10 +755,19 @@ function saveData() {
       auditLogs,
       errorLogs
     };
-    fs.writeFileSync(STORE_PATH, JSON.stringify(dataToWrite, null, 2), "utf-8");
-    console.log("[STORAGE] State saved to data-store.json");
+    const jsonStr = JSON.stringify(dataToWrite, null, 2);
+    
+    // Write safely with atomic replacement via temporary file
+    const tempPath = STORE_PATH + ".tmp";
+    fs.writeFileSync(tempPath, jsonStr, "utf-8");
+    fs.renameSync(tempPath, STORE_PATH);
+    
+    // Write redundant backup copy
+    fs.writeFileSync(STORE_BACKUP_PATH, jsonStr, "utf-8");
+    
+    console.log("[STORAGE] State safely saved atomically and backed up successfully");
   } catch (err) {
-    console.error("[STORAGE] Failed to save state to data-store.json", err);
+    console.error("[STORAGE] Failed to save state to data-store.json atomically", err);
   }
 }
 
@@ -1817,13 +1857,23 @@ app.post("/api/chats/:id/ai-reply", async (req, res) => {
 
     if (aiClient) {
       try {
-        // Build brief context from previous thread
-        const contextPrompt = `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", an premium academic assistance platform.
-We provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).
-Respond professionally, in friendly Indonesian, and keep the answer short and structured.
+        // Build brief context from previous thread using user-provided pricelist
+        const contextPrompt = `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", a premium academic assistance platform.
+Here is the official price list of our services (Tarif Dasar/Start From):
+1. 📑 MAKALAH / DOKUMEN: Mulai dari IDR 30k (Pengerjaan cepat, rapi & terstruktur, gratis revisi)
+2. 💻 CODING: Mulai dari IDR 135k (Clean code, responsive design, dibantu setup & deployment)
+3. 🎨 DESAIN / COMMISSION: Mulai dari IDR 50k (Logo & branding, social media posts, custom illustration)
+4. 📊 PRESENTASI / CANVA: Mulai dari IDR 50k (Slide design menarik, Canva/PPT, profesional & engaging)
+*Catatan: Harga akhir dapat berubah tergantung tingkat kesulitan dan deadline tugas.
+
+Our channels:
+- Instagram: @jokitugassikobae
+- Website: jokitugasikobae.biz.id
+
+Respond professionally, in friendly Indonesian (as a helpful expert support consultant), keep responses concise and structured. Use Kak/Kakak to address the user.
 User Name: ${session.userName}.
 Current message: "${lastText}".
-Briefly answer their question and encourage them to connect with admin if they need to order.`;
+Briefly answer their question using these exact details, and encourage them to click "Hubungi Admin/Contact Admin" to get direct handoff to a human admin for negotiation and customized ordering.`;
 
         const geminiResponse = await aiClient.models.generateContent({
           model: "gemini-3.5-flash",
@@ -1846,36 +1896,54 @@ Briefly answer their question and encourage them to connect with admin if they n
         // Intelligent fallback mock parser
         const lower = lastText.toLowerCase();
         if (lower.includes("harga") || lower.includes("berapa") || lower.includes("biaya")) {
-          responseText = `Halo ${session.userName}! Harga layanan JokiTugas Sikobae sangat terjangkau untuk kantong mahasiswa:
-- 📝 Makalah & Review Jurnal: Mulai Rp 50.000 - Rp 150.000
-- 💻 Website / Coding Project: Mulai Rp 200.000
-- 📊 Presentasi Slide (Canva Premium / PPT): Mulai Rp 40.000
-- 🎨 Poster / Desain Logo: Mulai Rp 35.000
-Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊`;
+          responseText = `Halo Kak ${session.userName}! Berikut adalah daftar harga layanan JokiTugas Sikobae (Tarif Dasar/Start From) yang sangat ramah kantong mahasiswa:
+
+📑 *MAKALAH / DOKUMEN* - Mulai dari: IDR 30k
+• Keunggulan: Pengerjaan cepat, rapi & terstruktur, serta tersedia revisi.
+
+💻 *CODING* - Mulai dari: IDR 135k
+• Keunggulan: Clean code, responsive design, serta dibantu setup & deployment.
+
+🎨 *DESAIN / COMMISSION* - Mulai dari: IDR 50k
+• Keunggulan: Logo & branding, social media posts, dan custom illustration.
+
+📊 *PRESENTASI / CANVA* - Mulai dari: IDR 50k
+• Keunggulan: Slide design menarik, menggunakan Canva / PPT, profesional & engaging.
+
+*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Kakak. Silakan hubungi admin via WhatsApp untuk info pemesanan gratis! 😊`;
         } else if (lower.includes("aman") || lower.includes("rahasia") || lower.includes("bocor")) {
           responseText = "Keamanan dan kerahasiaan Anda di JokiTugas Sikobae dijamin 100% aman! Data pribadi mahasiwa, email, universitas, maupun detail tugas tidak akan pernah dipublikasikan ke publik atau pihak ketiga. Kami menjunjung tinggi etika privasi klien. 🔒";
         } else if (lower.includes("revisi") || lower.includes("garansi")) {
           responseText = "Tentu saja! Kami memberikan garansi revisi gratis secara gratis jika hasil tugas yang kami selesaikan belum sepenuhnya sesuai dengan file instruksi awal Anda. Kami berkomitmen menjaga kepuasan Anda. 🤝";
         } else {
-          responseText = `Halo ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah, Essay, Coding Python/Java/PHP, pembuatan slide Presentasi Premium, hingga desain UI/UX. 😊`;
+          responseText = `Halo Kak ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah (mulai IDR 30k), Coding (mulai IDR 135k), slide Presentasi Slide Premium (mulai IDR 50k), hingga Desain/Commission (mulai IDR 50k). 😊`;
         }
       }
     } else {
       // Intelligent fallback mock parser
       const lower = lastText.toLowerCase();
       if (lower.includes("harga") || lower.includes("berapa") || lower.includes("biaya")) {
-        responseText = `Halo ${session.userName}! Harga layanan JokiTugas Sikobae sangat terjangkau untuk kantong mahasiswa:
-- 📝 Makalah & Review Jurnal: Mulai Rp 50.000 - Rp 150.000
-- 💻 Website / Coding Project: Mulai Rp 200.000
-- 📊 Presentasi Slide (Canva Premium / PPT): Mulai Rp 40.000
-- 🎨 Poster / Desain Logo: Mulai Rp 35.000
-Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊`;
+        responseText = `Halo Kak ${session.userName}! Berikut adalah daftar harga layanan JokiTugas Sikobae (Tarif Dasar/Start From) yang sangat ramah kantong mahasiswa:
+
+📑 *MAKALAH / DOKUMEN* - Mulai dari: IDR 30k
+• Keunggulan: Pengerjaan cepat, rapi & terstruktur, serta tersedia revisi.
+
+💻 *CODING* - Mulai dari: IDR 135k
+• Keunggulan: Clean code, responsive design, serta dibantu setup & deployment.
+
+🎨 *DESAIN / COMMISSION* - Mulai dari: IDR 50k
+• Keunggulan: Logo & branding, social media posts, dan custom illustration.
+
+📊 *PRESENTASI / CANVA* - Mulai dari: IDR 50k
+• Keunggulan: Slide design menarik, menggunakan Canva / PPT, profesional & engaging.
+
+*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Kakak. Silakan hubungi admin via WhatsApp untuk info pemesanan gratis! 😊`;
       } else if (lower.includes("aman") || lower.includes("rahasia") || lower.includes("bocor")) {
         responseText = "Keamanan dan kerahasiaan Anda di JokiTugas Sikobae dijamin 100% aman! Data pribadi mahasiwa, email, universitas, maupun detail tugas tidak akan pernah dipublikasikan ke publik atau pihak ketiga. Kami menjunjung tinggi etika privasi klien. 🔒";
       } else if (lower.includes("revisi") || lower.includes("garansi")) {
         responseText = "Tentu saja! Kami memberikan garansi revisi gratis secara gratis jika hasil tugas yang kami selesaikan belum sepenuhnya sesuai dengan file instruksi awal Anda. Kami berkomitmen menjaga kepuasan Anda. 🤝";
       } else {
-        responseText = `Halo ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah, Essay, Coding Python/Java/PHP, pembuatan slide Presentasi Premium, hingga desain UI/UX. 😊`;
+        responseText = `Halo Kak ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah (mulai IDR 30k), Coding (mulai IDR 135k), slide Presentasi Slide Premium (mulai IDR 50k), hingga Desain/Commission (mulai IDR 50k). 😊`;
       }
     }
   }

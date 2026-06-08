@@ -7,6 +7,72 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
   const [activeFilter, setActiveTabFilter] = useState<"all" | "waiting" | "ai">("all");
   const [inputText, setInputText] = useState("");
   const [typingTimer, setTypingTimer] = useState<any>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopyText = (id: string, text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => {
+      setCopiedId(null);
+    }, 2000);
+  };
+
+  const officialServices = [
+    {
+      id: "makalah",
+      title: "📑 Makalah / Dokumen",
+      price: "Mulai IDR 30k",
+      bullets: ["Pengerjaan cepat & rapi", "Terstruktur & riset mendalam", "Gratis revisi"],
+      text: "📑 MAKALAH / DOKUMEN\n• Mulai dari: IDR 30k\n• Keunggulan: Pengerjaan cepat, rapi & terstruktur, serta tersedia revisi.\n\n*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Kakak."
+    },
+    {
+      id: "coding",
+      title: "💻 Coding Project",
+      price: "Mulai IDR 135k",
+      bullets: ["Clean code & responsive", "Framework/Stack custom", "Setup & deployment dibantu"],
+      text: "💻 CODING\n• Mulai dari: IDR 135k\n• Keunggulan: Clean code, responsive design, serta dibantu setup & deployment.\n\n*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Kakak."
+    },
+    {
+      id: "desain",
+      title: "🎨 Desain / Comm",
+      price: "Mulai IDR 50k",
+      bullets: ["Logo & branding visual", "Konten sosial media", "Custom illustration"],
+      text: "🎨 DESAIN / COMMISSION\n• Mulai dari: IDR 50k\n• Keunggulan: Logo & branding, social media posts, dan custom illustration.\n\n*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Kakak."
+    },
+    {
+      id: "presentasi",
+      title: "📊 Presentasi / Canva",
+      price: "Mulai IDR 50k",
+      bullets: ["Slide menarik & PPT", "Menggunakan Canva / PPT", "Desain engaging"],
+      text: "📊 PRESENTASI / CANVA\n• Mulai dari: IDR 50k\n• Keunggulan: Slide design menarik, menggunakan Canva / PPT, profesional & engaging.\n\n*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Kakak."
+    }
+  ];
+
+  const fullPriceListText = `💵 PRICE LIST LAYANAN KAMI
+
+Berikut adalah daftar harga layanan kami (Tarif Dasar/Start From):
+
+📑 MAKALAH / DOKUMEN
+• Mulai dari: IDR 30k
+• Keunggulan: Pengerjaan cepat, rapi & terstruktur, serta tersedia revisi.
+
+💻 CODING
+• Mulai dari: IDR 135k
+• Keunggulan: Clean code, responsive design, serta dibantu setup & deployment.
+
+🎨 DESAIN / COMMISSION
+• Mulai dari: IDR 50k
+• Keunggulan: Logo & branding, social media posts, dan custom illustration.
+
+📊 PRESENTASI / CANVA
+• Mulai dari: IDR 50k
+• Keunggulan: Slide design menarik, menggunakan Canva / PPT, profesional & engaging.
+
+*Catatan: Harga akhir dapat berubah tergantung pada tingkat kesulitan dan deadline tugas Anda.
+
+---
+🌐 Hubungi Kami:
+• Instagram: @jokitugassikobae • Website: jokitugasikobae.biz.id`;
 
   const registerAdminTyping = (isTyping: boolean) => {
     if (!selectedSession?.id) return;
@@ -399,17 +465,33 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
 
         {selectedSession && (
           <div className="p-4 border-t border-[#c1c7d3]/30 bg-white/50 hover:bg-slate-50 transition-colors">
-            {(selectedSession.status === "waiting_admin" || selectedSession.status === "ai_mode") ? (
+            {selectedSession.status === "waiting_admin" || selectedSession.status === "ai_mode" ? (
               <button
                 onClick={handleTakeover}
-                className="w-full py-2.5 bg-gradient-to-r from-primary to-secondary rounded-xl text-white font-extrabold text-[10px] shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-gradient-to-r from-primary to-secondary rounded-xl text-white font-extrabold text-[10px] shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[14px]">support_agent</span>
                 Takeover Support Session
               </button>
+            ) : selectedSession.status === "admin_connected" ? (
+              <div className="w-full p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-center flex flex-col items-center gap-1">
+                <span className="flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Admin Terhubung (Aktif)
+                </span>
+                <span className="text-[9px] text-emerald-600 font-medium leading-normal">
+                  Kakak sedang mengendalikan percakapan ini secara manual.
+                </span>
+              </div>
             ) : (
-              <div className="w-full text-center text-[9px] text-slate-400 font-bold p-3 border-2 border-dashed border-slate-200 rounded-xl">
-                Session Not Available for Takeover
+              <div className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-center flex flex-col items-center gap-1">
+                <span className="flex items-center gap-1 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-slate-400"></span>
+                  Sesi Konsultasi Ditutup
+                </span>
+                <span className="text-[9px] text-slate-400 font-medium leading-normal">
+                  Percakapan selesai dan disimpan sebagai arsip.
+                </span>
               </div>
             )}
           </div>
@@ -612,6 +694,54 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
                     ))}
                   </div>
                 </div>
+              </div>
+            </div>
+
+            {/* JokiTugas Sikobae Price List Guide card */}
+            <div className="glass-panel rounded-[2rem] p-5 bg-white/70">
+              <div className="flex justify-between items-center border-b border-slate-100 pb-2.5 mb-4">
+                <h3 className="text-[10px] font-bold text-on-surface-variant font-display uppercase tracking-widest flex items-center gap-1.5 leading-none">
+                  <span className="material-symbols-outlined text-sm font-semibold text-primary">payments</span>
+                  Layanan & Price List
+                </h3>
+                <button
+                  onClick={() => handleCopyText("all", fullPriceListText)}
+                  className={`text-[9px] font-extrabold px-2 py-1 rounded transition-all cursor-pointer flex items-center gap-1 leading-none ${
+                    copiedId === "all" ? "bg-emerald-100 text-emerald-800" : "bg-primary/10 text-primary hover:bg-primary/20"
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[10px]">{copiedId === "all" ? "done" : "content_copy"}</span>
+                  {copiedId === "all" ? "Copied All!" : "Copy Price List"}
+                </button>
+              </div>
+              
+              <div className="space-y-3">
+                {officialServices.map((srv) => (
+                  <div key={srv.id} className="p-2.5 rounded-xl bg-[#ecedf5]/30 border border-slate-200/40 relative hover:bg-slate-50 transition-all group">
+                    <div className="flex justify-between items-start">
+                      <div className="text-left font-sans">
+                        <span className="font-semibold text-xs text-on-surface block shrink-0">{srv.title}</span>
+                        <span className="text-[10px] font-extrabold text-primary font-mono block mt-0.5">{srv.price}</span>
+                      </div>
+                      <button
+                        onClick={() => handleCopyText(srv.id, srv.text)}
+                        className={`p-1.5 rounded-lg border transition-all cursor-pointer flex items-center justify-center ${
+                          copiedId === srv.id 
+                            ? "bg-emerald-100 border-emerald-300 text-emerald-800 animate-pulse"
+                            : "bg-white border-slate-200 text-slate-500 hover:text-primary hover:border-primary/40 group-hover:scale-105"
+                        }`}
+                        title="Salin template layanan"
+                      >
+                        <span className="material-symbols-outlined text-[11px]">{copiedId === srv.id ? "done" : "content_copy"}</span>
+                      </button>
+                    </div>
+                    <ul className="mt-1.5 pl-3 space-y-0.5 list-disc text-[9px] text-[#5c606e]">
+                      {srv.bullets.map((b, i) => (
+                        <li key={i}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             </div>
 

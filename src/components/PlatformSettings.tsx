@@ -26,6 +26,11 @@ export default function PlatformSettings({
   const [heroTitle, setHeroTitle] = useState("");
   const [heroSubtitle, setHeroSubtitle] = useState("");
   const [heroButtonText, setHeroButtonText] = useState("");
+  const [stat1Value, setStat1Value] = useState("");
+  const [stat1Label, setStat1Label] = useState("");
+  const [stat2Value, setStat2Value] = useState("");
+  const [stat2Label, setStat2Label] = useState("");
+  const [animationStyle, setAnimationStyle] = useState("float");
   const [servicesTitle, setServicesTitle] = useState("");
   const [servicesSubtitle, setServicesSubtitle] = useState("");
   const [testimonialsTitle, setTestimonialsTitle] = useState("");
@@ -60,6 +65,11 @@ export default function PlatformSettings({
           setHeroTitle(data.heroTitle || "Bantu Tugasmu Tanpa Ribet");
           setHeroSubtitle(data.heroSubtitle || "");
           setHeroButtonText(data.heroButtonText || "Pesan Sekarang");
+          setStat1Value(data.stat1Value || "5,000+");
+          setStat1Label(data.stat1Label || "Order Selesai");
+          setStat2Value(data.stat2Value || "4.9/5");
+          setStat2Label(data.stat2Label || "Rating Kepuasan");
+          setAnimationStyle(data.animationStyle || "float");
           setServicesTitle(data.servicesTitle || "Jenis Jasa Kami");
           setServicesSubtitle(data.servicesSubtitle || "");
           setTestimonialsTitle(data.testimonialsTitle || "Apa Kata Mereka?");
@@ -93,6 +103,11 @@ export default function PlatformSettings({
           heroTitle,
           heroSubtitle,
           heroButtonText,
+          stat1Value,
+          stat1Label,
+          stat2Value,
+          stat2Label,
+          animationStyle,
           servicesTitle,
           servicesSubtitle,
           testimonialsTitle,
@@ -538,6 +553,128 @@ export default function PlatformSettings({
                       placeholder="Pesan Sekarang"
                     />
                   </div>
+                </div>
+              </div>
+
+              {/* SECTION 1.5 - STATISTICS COUNTERS */}
+              <div className="p-5 bg-slate-50/70 border border-slate-200/50 rounded-2xl flex flex-col gap-4">
+                <div className="flex items-center gap-2">
+                  <h4 className="text-xs font-bold text-primary uppercase tracking-wider font-sans">SECTION 1.5 - COUNTER STATISTIK (LANDING HERO)</h4>
+                  <span className="px-1.5 py-0.5 bg-primary/10 text-primary text-[9px] rounded-md font-extrabold uppercase animate-pulse">
+                    Animasi & Live Sync
+                  </span>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Stat 1 */}
+                  <div className="p-4 bg-white border border-slate-200/60 rounded-xl flex flex-col gap-3 shadow-xs">
+                    <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-base text-primary">analytics</span>
+                      Statistik 1 (e.g. Order Selesai)
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-bold text-on-surface-variant">Angka/Nilai</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat1Value}
+                          onChange={(e) => setStat1Value(e.target.value)}
+                          className="bg-slate-50 border border-slate-200/60 rounded-lg py-2 px-3 text-xs text-on-surface outline-none focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/10 transition"
+                          placeholder="e.g. 5,000+"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-bold text-on-surface-variant">Label / Keterangan</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat1Label}
+                          onChange={(e) => setStat1Label(e.target.value)}
+                          className="bg-slate-50 border border-slate-200/60 rounded-lg py-2 px-3 text-xs text-on-surface outline-none focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/10 transition"
+                          placeholder="e.g. Order Selesai"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Stat 2 */}
+                  <div className="p-4 bg-white border border-slate-200/60 rounded-xl flex flex-col gap-3 shadow-xs">
+                    <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-base text-primary">star_rate</span>
+                      Statistik 2 (e.g. Rating Kepuasan)
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-bold text-on-surface-variant">Angka/Nilai</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat2Value}
+                          onChange={(e) => setStat2Value(e.target.value)}
+                          className="bg-slate-50 border border-slate-200/60 rounded-lg py-2 px-3 text-xs text-on-surface outline-none focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/10 transition"
+                          placeholder="e.g. 4.9/5"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[10px] font-bold text-on-surface-variant">Label / Keterangan</label>
+                        <input
+                          type="text"
+                          required
+                          value={stat2Label}
+                          onChange={(e) => setStat2Label(e.target.value)}
+                          className="bg-slate-50 border border-slate-200/60 rounded-lg py-2 px-3 text-xs text-on-surface outline-none focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/10 transition"
+                          placeholder="e.g. Rating Kepuasan"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ANIMASI LANDING PAGE */}
+              <div className="p-5 bg-slate-50/70 border border-slate-200/50 rounded-2xl flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <h4 className="text-xs font-bold text-primary uppercase tracking-wider font-sans">EFEK ANIMASI LANDING PAGE (HERO & COUNTER)</h4>
+                    <span className="px-1.5 py-0.5 bg-secondary/10 text-secondary text-[9px] rounded-md font-extrabold uppercase animate-pulse">
+                      Interactive
+                    </span>
+                  </div>
+                </div>
+                
+                <p className="text-[11px] text-on-surface-variant font-medium mt-[-5px]">
+                  Pilih gaya animasi yang paling menarik perhatian klien Anda saat pertama kali membuka Landing Page.
+                </p>
+
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                  {[
+                    { id: "float", name: "Float", desc: "Melayang Lembut", icon: "bubble_chart" },
+                    { id: "bounce", name: "Bouncy", desc: "Pegas & Membal", icon: "toys_fan" },
+                    { id: "glow", name: "Glow Ambient", desc: "Cahaya Berpijar", icon: "wb_twilight" },
+                    { id: "3d_tilt", name: "3D Perspective", desc: "Mengikuti Kursor", icon: "3d_rotation" },
+                    { id: "particles", name: "Particles Bubble", desc: "Partikel Terbang", icon: "grain" }
+                  ].map((style) => {
+                    const isSelected = animationStyle === style.id;
+                    return (
+                      <button
+                        key={style.id}
+                        type="button"
+                        onClick={() => setAnimationStyle(style.id)}
+                        className={`p-3 rounded-xl border flex flex-col items-center text-center transition-all duration-300 cursor-pointer ${
+                          isSelected
+                            ? "bg-primary/5 border-primary shadow-xs ring-1 ring-primary/20 scale-[1.03]"
+                            : "bg-white border-slate-250/50 hover:border-slate-300 hover:bg-slate-50 text-slate-700"
+                        }`}
+                      >
+                        <span className={`material-symbols-outlined text-2xl mb-1.5 ${isSelected ? "text-primary" : "text-slate-400"}`}>
+                          {style.icon}
+                        </span>
+                        <span className="text-[11px] font-extrabold block text-on-surface leading-tight">{style.name}</span>
+                        <span className="text-[9px] text-on-surface-variant leading-none font-medium mt-1">{style.desc}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 

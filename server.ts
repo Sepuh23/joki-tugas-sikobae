@@ -262,7 +262,14 @@ let settings = {
   // Section 4 - CTA
   ctaTitle: "Sudah Siap Menyelesaikan Tugasmu?",
   ctaDescription: "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
-  ctaButtonText: "Chat WhatsApp Sekarang"
+  ctaButtonText: "Chat WhatsApp Sekarang",
+
+  // Stats Counters
+  stat1Value: "5,000+",
+  stat1Label: "Order Selesai",
+  stat2Value: "4.9/5",
+  stat2Label: "Rating Kepuasan",
+  animationStyle: "float"
 };
 
 let aiSettings = {
@@ -272,7 +279,15 @@ let aiSettings = {
   systemPrompt: `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", an premium academic assistance platform.
 We provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).
 Respond professionally, in friendly Indonesian, and keep the answer short and structured.
-Briefly answer their question and encourage them to click "Hubungi Admin" for a customized order.`
+Briefly answer their question and encourage them to click "Hubungi Admin" for a customized order.`,
+  trainingRules: [
+    { id: "tr-1", trigger: "halo", response: "Halo Kak [nama]! Ada yang bisa Sikobae AI bantu hari ini terkait tugas kuliah kakak? Kami siap membantu pembuatan makalah, coding, s.d ppt premium lho! 😊" },
+    { id: "tr-2", trigger: "harga", response: "Untuk harga di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]! Mulai dari Rp35.000 saja tergantung tingkat kesulitan dan deadline. Silakan hubungi admin via WhatsApp untuk konsultasi gratis atau nego ya! 📱" },
+    { id: "tr-3", trigger: "biaya", response: "Layanan kami sangat terjangkau mulai dari Rp35.000 saja kok Kak [nama]. Kami menjamin hasil maksimal, bebas plagiasi (turnitin aman), dan dikerjakan oleh tim ahli. Ada tugas yang ingin kami bantu hitungkan harganya?" },
+    { id: "tr-4", trigger: "aman", response: "Keamanan dan kerahasiaan data Kak [nama] dijamin 100% aman! Data personal, email, nama universitas, maupun detail tugas tidak akan pernah kami sebarluaskan. Privasi adalah prioritas utama kami di JokiTugas Sikobae. 🔒" },
+    { id: "tr-5", trigger: "revisi", response: "Tenang saja Kak [nama], kami memberikan Garansi Revisi Gratis jika hasil tugas yang kami selesaikan belum memenuhi instruksi pengerjaan awal yang Kakak berikan. Kami berkomitmen menjaga kepuasan Kakak! 🤝" },
+    { id: "tr-6", trigger: "bayar", response: "Pembayaran di JokiTugas Sikobae sangat fleksibel, Kak [nama]! Bisa dibayar lunas di depan, atau menggunakan sistem Down Payment (DP) terlebih dahulu untuk mulai pengerjaan, dan sisa pelunasan dibayarkan setelah tugas selesai kami kerjakan. Kami menerima Transfer Bank, E-Wallet (Dana/OVO/GoPay/ShopeePay) & QRIS. 💳" }
+  ]
 };
 
 let services = [
@@ -671,8 +686,14 @@ function loadData() {
       if (parsed.users) users = parsed.users;
       if (parsed.roles) roles = parsed.roles;
       if (parsed.orders) orders = parsed.orders;
-      if (parsed.settings) settings = parsed.settings;
-      if (parsed.aiSettings) aiSettings = parsed.aiSettings;
+      if (parsed.settings) settings = { ...settings, ...parsed.settings };
+      if (parsed.aiSettings) {
+        aiSettings = {
+          ...aiSettings,
+          ...parsed.aiSettings,
+          trainingRules: parsed.aiSettings.trainingRules || aiSettings.trainingRules
+        };
+      }
       if (parsed.testimonials) testimonials = parsed.testimonials;
       if (parsed.services) services = parsed.services;
       if (parsed.chatSessions) chatSessions = parsed.chatSessions;
@@ -1199,7 +1220,9 @@ app.post("/api/settings", (req, res) => {
     heroTitle, heroSubtitle, heroButtonText,
     servicesTitle, servicesSubtitle,
     testimonialsTitle, testimonialsSubtitle,
-    ctaTitle, ctaDescription, ctaButtonText
+    ctaTitle, ctaDescription, ctaButtonText,
+    stat1Value, stat1Label, stat2Value, stat2Label,
+    animationStyle
   } = req.body;
   if (websiteName !== undefined) settings.websiteName = websiteName;
   if (logo !== undefined) settings.logo = logo;
@@ -1239,6 +1262,12 @@ app.post("/api/settings", (req, res) => {
   if (ctaDescription !== undefined) settings.ctaDescription = ctaDescription;
   if (ctaButtonText !== undefined) settings.ctaButtonText = ctaButtonText;
 
+  if (stat1Value !== undefined) settings.stat1Value = stat1Value;
+  if (stat1Label !== undefined) settings.stat1Label = stat1Label;
+  if (stat2Value !== undefined) settings.stat2Value = stat2Value;
+  if (stat2Label !== undefined) settings.stat2Label = stat2Label;
+  if (animationStyle !== undefined) settings.animationStyle = animationStyle;
+
   saveData();
   res.json(settings);
 });
@@ -1249,11 +1278,12 @@ app.get("/api/ai-settings", (req, res) => {
 });
 
 app.post("/api/ai-settings", (req, res) => {
-  const { provider, apiKey, model, systemPrompt } = req.body;
+  const { provider, apiKey, model, systemPrompt, trainingRules } = req.body;
   if (provider !== undefined) aiSettings.provider = provider;
   if (apiKey !== undefined) aiSettings.apiKey = apiKey;
   if (model !== undefined) aiSettings.model = model;
   if (systemPrompt !== undefined) aiSettings.systemPrompt = systemPrompt;
+  if (trainingRules !== undefined) aiSettings.trainingRules = trainingRules;
 
   saveData();
   res.json(aiSettings);
@@ -1762,38 +1792,75 @@ app.post("/api/chats/:id/ai-reply", async (req, res) => {
     return res.json({ session, flagHandoff: true });
   }
 
-  // 2. FETCH GEMINI OR GENERATE INTELLIGENT AI FALLBACK ANSWER
-  const aiClient = getGeminiClient();
-  let responseText = "";
+  // 1.5. CHECK CUSTOM ONLINE/OFFLINE TRAINING RULES
+  let matchedRule = null;
+  if (aiSettings.trainingRules && Array.isArray(aiSettings.trainingRules)) {
+    // Sort rules by trigger length descending to match more specific keywords first
+    const sortedRules = [...aiSettings.trainingRules].sort((a, b) => (b.trigger || "").length - (a.trigger || "").length);
+    for (const r of sortedRules) {
+      if (r.trigger && lastText.toLowerCase().includes(r.trigger.toLowerCase())) {
+        matchedRule = r;
+        break;
+      }
+    }
+  }
 
-  if (aiClient) {
-    try {
-      // Build brief context from previous thread
-      const contextPrompt = `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", an premium academic assistance platform.
+  let responseText = "";
+  if (matchedRule) {
+    responseText = matchedRule.response
+      .replace(/\[name\]/gi, session.userName || "Klien")
+      .replace(/\[nama\]/gi, session.userName || "Klien")
+      .replace(/\[user\]/gi, session.userName || "Klien");
+  } else {
+    // 2. FETCH GEMINI OR GENERATE INTELLIGENT AI FALLBACK ANSWER
+    const aiClient = getGeminiClient();
+
+    if (aiClient) {
+      try {
+        // Build brief context from previous thread
+        const contextPrompt = `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", an premium academic assistance platform.
 We provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).
 Respond professionally, in friendly Indonesian, and keep the answer short and structured.
 User Name: ${session.userName}.
 Current message: "${lastText}".
 Briefly answer their question and encourage them to connect with admin if they need to order.`;
 
-      const geminiResponse = await aiClient.models.generateContent({
-        model: "gemini-3.5-flash",
-        contents: contextPrompt,
-        config: {
-          temperature: 0.7,
-          maxOutputTokens: 250,
+        const geminiResponse = await aiClient.models.generateContent({
+          model: "gemini-3.5-flash",
+          contents: contextPrompt,
+          config: {
+            temperature: 0.7,
+            maxOutputTokens: 250,
+          }
+        });
+
+        responseText = geminiResponse.text || "Halo! Tim kami siap membantu Anda menyelesaikan berbagai tugas akademik. Hubungi admin untuk detail pemesanan ya! 😊";
+      } catch (err: any) {
+        const errMessage = err?.message || String(err);
+        if (errMessage.includes("429") || errMessage.includes("quota") || errMessage.includes("limit") || errMessage.includes("RESOURCE_EXHAUSTED")) {
+          console.warn("[Sikobae AI] Gemini free tier rate limit reached. Dynamically falling back to offline mode client responder.");
+        } else {
+          console.warn("[Sikobae AI] Gemini API connection returned a non-critical warning, using fallback mode:", errMessage);
         }
-      });
 
-      responseText = geminiResponse.text || "Halo! Tim kami siap membantu Anda menyelesaikan berbagai tugas akademik. Hubungi admin untuk detail pemesanan ya! 😊";
-    } catch (err: any) {
-      const errMessage = err?.message || String(err);
-      if (errMessage.includes("429") || errMessage.includes("quota") || errMessage.includes("limit") || errMessage.includes("RESOURCE_EXHAUSTED")) {
-        console.warn("[Sikobae AI] Gemini free tier rate limit reached. Dynamically falling back to offline mode client responder.");
-      } else {
-        console.warn("[Sikobae AI] Gemini API connection returned a non-critical warning, using fallback mode:", errMessage);
+        // Intelligent fallback mock parser
+        const lower = lastText.toLowerCase();
+        if (lower.includes("harga") || lower.includes("berapa") || lower.includes("biaya")) {
+          responseText = `Halo ${session.userName}! Harga layanan JokiTugas Sikobae sangat terjangkau untuk kantong mahasiswa:
+- 📝 Makalah & Review Jurnal: Mulai Rp 50.000 - Rp 150.000
+- 💻 Website / Coding Project: Mulai Rp 200.000
+- 📊 Presentasi Slide (Canva Premium / PPT): Mulai Rp 40.000
+- 🎨 Poster / Desain Logo: Mulai Rp 35.000
+Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊`;
+        } else if (lower.includes("aman") || lower.includes("rahasia") || lower.includes("bocor")) {
+          responseText = "Keamanan dan kerahasiaan Anda di JokiTugas Sikobae dijamin 100% aman! Data pribadi mahasiwa, email, universitas, maupun detail tugas tidak akan pernah dipublikasikan ke publik atau pihak ketiga. Kami menjunjung tinggi etika privasi klien. 🔒";
+        } else if (lower.includes("revisi") || lower.includes("garansi")) {
+          responseText = "Tentu saja! Kami memberikan garansi revisi gratis secara gratis jika hasil tugas yang kami selesaikan belum sepenuhnya sesuai dengan file instruksi awal Anda. Kami berkomitmen menjaga kepuasan Anda. 🤝";
+        } else {
+          responseText = `Halo ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah, Essay, Coding Python/Java/PHP, pembuatan slide Presentasi Premium, hingga desain UI/UX. 😊`;
+        }
       }
-
+    } else {
       // Intelligent fallback mock parser
       const lower = lastText.toLowerCase();
       if (lower.includes("harga") || lower.includes("berapa") || lower.includes("biaya")) {
@@ -1810,23 +1877,6 @@ Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊
       } else {
         responseText = `Halo ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah, Essay, Coding Python/Java/PHP, pembuatan slide Presentasi Premium, hingga desain UI/UX. 😊`;
       }
-    }
-  } else {
-    // Intelligent fallback mock parser
-    const lower = lastText.toLowerCase();
-    if (lower.includes("harga") || lower.includes("berapa") || lower.includes("biaya")) {
-      responseText = `Halo ${session.userName}! Harga layanan JokiTugas Sikobae sangat terjangkau untuk kantong mahasiswa:
-- 📝 Makalah & Review Jurnal: Mulai Rp 50.000 - Rp 150.000
-- 💻 Website / Coding Project: Mulai Rp 200.000
-- 📊 Presentasi Slide (Canva Premium / PPT): Mulai Rp 40.000
-- 🎨 Poster / Desain Logo: Mulai Rp 35.000
-Bisa dinegosiasikan sesuai tingkat kerumitan. Mau tim kami bantu hitungkan? 😊`;
-    } else if (lower.includes("aman") || lower.includes("rahasia") || lower.includes("bocor")) {
-      responseText = "Keamanan dan kerahasiaan Anda di JokiTugas Sikobae dijamin 100% aman! Data pribadi mahasiwa, email, universitas, maupun detail tugas tidak akan pernah dipublikasikan ke publik atau pihak ketiga. Kami menjunjung tinggi etika privasi klien. 🔒";
-    } else if (lower.includes("revisi") || lower.includes("garansi")) {
-      responseText = "Tentu saja! Kami memberikan garansi revisi gratis secara gratis jika hasil tugas yang kami selesaikan belum sepenuhnya sesuai dengan file instruksi awal Anda. Kami berkomitmen menjaga kepuasan Anda. 🤝";
-    } else {
-      responseText = `Halo ${session.userName}! Ada tugas kuliah yang sulit hari ini? Tim profesional kami siap membantu pembuatan Makalah, Essay, Coding Python/Java/PHP, pembuatan slide Presentasi Premium, hingga desain UI/UX. 😊`;
     }
   }
 

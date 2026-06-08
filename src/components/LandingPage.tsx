@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, FormEvent } from "react";
+import React, { useState, useEffect, useRef, FormEvent, MouseEvent } from "react";
 import { motion } from "motion/react";
 import { Testimonial, ChatSession, ChatMessage, Service } from "../types";
 import TestimonialCarousel from "./TestimonialCarousel";
@@ -56,6 +56,18 @@ export default function LandingPage() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
+  // Interactive 3D tilt coordinate state & handlers
+  const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const [isHoveringHero, setIsHoveringHero] = useState(false);
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (siteSettings.animationStyle !== "3d_tilt") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setCoords({ x, y });
+  };
+
   // Theme state for Landing Page
   const [landingTheme, setLandingTheme] = useState<"light" | "dark">(() => {
     return (localStorage.getItem("landingTheme") as "light" | "dark") || "light";
@@ -85,6 +97,11 @@ export default function LandingPage() {
     ctaTitle: "Sudah Siap Menyelesaikan Tugasmu?",
     ctaDescription: "Jangan biarkan deadline merusak waktu malammu. Hubungi CS admin kami sekarang untuk mendapat penawaran terbaik.",
     ctaButtonText: "Chat WhatsApp Sekarang",
+    stat1Value: "5,000+",
+    stat1Label: "Order Selesai",
+    stat2Value: "4.9/5",
+    stat2Label: "Rating Kepuasan",
+    animationStyle: "float",
     lastCommit: "Never Synced",
     lastCommitHash: ""
   });
@@ -921,42 +938,244 @@ export default function LandingPage() {
             </div>
             
             <div className="flex items-center gap-10 pt-10 mt-10 border-t border-on-surface/10 justify-between lg:justify-start">
-              <div>
-                <p className="text-3xl lg:text-4xl font-display font-extrabold text-primary">5,000+</p>
-                <p className="text-xs md:text-sm text-on-surface-variant uppercase tracking-widest font-bold opacity-70">Order Selesai</p>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: "spring", stiffness: 400, damping: 10 }}
+                className="cursor-pointer group"
+              >
+                <p className="text-3xl lg:text-4xl font-display font-extrabold text-primary group-hover:text-secondary transition-colors duration-300">
+                  {siteSettings.stat1Value || "5,000+"}
+                </p>
+                <p className="text-xs md:text-sm text-on-surface-variant uppercase tracking-widest font-bold opacity-70 group-hover:opacity-100 transition-opacity">
+                  {siteSettings.stat1Label || "Order Selesai"}
+                </p>
+              </motion.div>
               <div className="w-px h-10 bg-on-surface/10 hidden sm:block"></div>
-              <div>
-                <p className="text-3xl lg:text-4xl font-display font-extrabold text-primary">4.9<span className="text-base md:text-xl font-normal opacity-50">/5</span></p>
-                <p className="text-xs md:text-sm text-on-surface-variant uppercase tracking-widest font-bold opacity-70">Rating Kepuasan</p>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                whileHover={{ scale: 1.05 }}
+                transition={{ type: "spring", stiffness: 400, damping: 10, delay: 0.15 }}
+                className="cursor-pointer group"
+              >
+                <p className="text-3xl lg:text-4xl font-display font-extrabold text-primary group-hover:text-secondary transition-colors duration-300">
+                  {siteSettings.stat2Value || "4.9/5"}
+                </p>
+                <p className="text-xs md:text-sm text-on-surface-variant uppercase tracking-widest font-bold opacity-70 group-hover:opacity-100 transition-opacity">
+                  {siteSettings.stat2Label || "Rating Kepuasan"}
+                </p>
+              </motion.div>
             </div>
           </div>
 
-          <div className="relative w-full h-[300px] sm:h-[400px] lg:h-[500px] flex justify-center items-center order-2">
-            <div className="absolute inset-0 bg-primary/5 rounded-full blur-[100px] -z-10 animate-pulse"></div>
-            <img 
+          <div 
+            className="relative w-full h-[300px] sm:h-[400px] lg:h-[500px] flex justify-center items-center order-2 cursor-pointer select-none"
+            onMouseMove={handleHeroMouseMove}
+            onMouseEnter={() => setIsHoveringHero(true)}
+            onMouseLeave={() => {
+              setIsHoveringHero(false);
+              setCoords({ x: 0, y: 0 });
+            }}
+          >
+            {/* Conditional Glow Background */}
+            <div className={`absolute inset-0 bg-primary/5 rounded-full blur-[100px] -z-10 ${siteSettings.animationStyle === "glow" ? "animate-pulse" : ""}`}></div>
+            
+            {/* 1. Glow Ambient Interactive Particles */}
+            {siteSettings.animationStyle === "glow" && (
+              <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+                <motion.div
+                  className="absolute w-[350px] h-[350px] rounded-full bg-primary/20 blur-[100px]"
+                  style={{ left: "15%", top: "10%" }}
+                  animate={{
+                    scale: [1, 1.25, 1],
+                    opacity: [0.3, 0.6, 0.3],
+                    x: [0, 40, 0],
+                    y: [0, -30, 0]
+                  }}
+                  transition={{
+                    duration: 7,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                />
+                <motion.div
+                  className="absolute w-[300px] h-[300px] rounded-full bg-secondary/15 blur-[90px]"
+                  style={{ right: "10%", bottom: "10%" }}
+                  animate={{
+                    scale: [1.1, 0.9, 1.1],
+                    opacity: [0.4, 0.7, 0.4],
+                    x: [0, -30, 0],
+                    y: [0, 20, 0]
+                  }}
+                  transition={{
+                    duration: 9,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                    delay: 1.5
+                  }}
+                />
+                {[...Array(6)].map((_, i) => (
+                  <motion.span
+                    key={i}
+                    className="absolute material-symbols-outlined text-yellow-400 text-sm select-none"
+                    style={{
+                      left: `${15 + (i * 13) % 70}%`,
+                      top: `${10 + (i * 17) % 80}%`,
+                    }}
+                    animate={{
+                      scale: [0.5, 1.3, 0.5],
+                      opacity: [0.2, 1, 0.2],
+                    }}
+                    transition={{
+                      duration: 2 + i,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                      delay: i * 0.4,
+                    }}
+                  >
+                    sparkles
+                  </motion.span>
+                ))}
+              </div>
+            )}
+
+            {/* 2. Floating Particles Background */}
+            {siteSettings.animationStyle === "particles" && (
+              <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
+                {[
+                  { icon: "menu_book", size: "text-lg", left: "10%", top: "20%", delay: 0 },
+                  { icon: "code", size: "text-xl", left: "80%", top: "15%", delay: 0.5 },
+                  { icon: "star", size: "text-base text-yellow-400", left: "15%", top: "70%", delay: 1 },
+                  { icon: "architecture", size: "text-lg", left: "75%", top: "65%", delay: 1.5 },
+                  { icon: "edit", size: "text-sm", left: "45%", top: "10%", delay: 2 },
+                  { icon: "school", size: "text-2xl", left: "85%", top: "45%", delay: 2.5 },
+                  { icon: "history_edu", size: "text-md", left: "5%", top: "40%", delay: 3 },
+                  { icon: "workspace_premium", size: "text-lg text-amber-500", left: "50%", top: "80%", delay: 3.5 }
+                ].map((p, i) => (
+                  <motion.span
+                    key={i}
+                    className="absolute material-symbols-outlined text-primary/20 select-none pointer-events-none"
+                    style={{ left: p.left, top: p.top }}
+                    animate={{
+                      y: [0, -35, 0],
+                      x: [0, 15, 0],
+                      rotate: [0, 360],
+                      opacity: [0.2, 0.6, 0.2],
+                    }}
+                    transition={{
+                      duration: 6 + (i % 3) * 2,
+                      repeat: Infinity,
+                      delay: p.delay,
+                      ease: "easeInOut",
+                    }}
+                  >
+                    {p.icon}
+                  </motion.span>
+                ))}
+              </div>
+            )}
+
+            {/* Main Illustration Image with conditional animation styles */}
+            <motion.img 
               src={heroIllustration}
               alt="Hero illustration of a smart academic student working seamlessly" 
-              className="w-full h-full object-contain drop-shadow-2xl z-10 animate-float"
+              className={`w-full h-full object-contain drop-shadow-3xl z-10 ${
+                siteSettings.animationStyle === "float" || siteSettings.animationStyle === "particles" ? "animate-float" : ""
+              }`}
+              style={
+                siteSettings.animationStyle === "3d_tilt" && isHoveringHero
+                  ? {
+                      transform: `perspective(1000px) rotateY(${coords.x * 24}deg) rotateX(${coords.y * -24}deg) scale3d(1.04, 1.04, 1.04)`,
+                      transition: "transform 0.1s ease-out",
+                    }
+                  : undefined
+              }
+              animate={
+                siteSettings.animationStyle === "bounce"
+                  ? { scale: [1, 1.05, 0.98, 1.02, 1], rotate: [0, 1.5, -1.5, 0.7, 0] }
+                  : siteSettings.animationStyle === "glow"
+                  ? { filter: ["drop-shadow(0 10px 20px rgba(0,96,172,0.15))", "drop-shadow(0 15px 35px rgba(0,96,172,0.35))", "drop-shadow(0 10px 20px rgba(0,96,172,0.15))"] }
+                  : undefined
+              }
+              transition={
+                siteSettings.animationStyle === "bounce"
+                  ? { type: "spring", stiffness: 140, damping: 10, repeat: Infinity, repeatDelay: 5 }
+                  : siteSettings.animationStyle === "glow"
+                  ? { duration: 4, repeat: Infinity, ease: "easeInOut" }
+                  : undefined
+              }
               decoding="async"
               referrerPolicy="no-referrer"
             />
             
-            <div className="absolute top-2 md:top-6 left-0 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 animate-float z-20 shadow-lg scale-90 md:scale-100">
+            {/* Sticker Badge 1: Makalah */}
+            <motion.div 
+              className="absolute top-2 md:top-6 left-0 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 z-20 shadow-lg scale-90 md:scale-100 cursor-pointer"
+              whileHover={{ scale: 1.15, rotate: 3 }}
+              animate={
+                siteSettings.animationStyle === "bounce"
+                  ? { y: [0, -15, 0], rotate: [0, 5, -5, 0] }
+                  : siteSettings.animationStyle === "glow"
+                  ? { y: [0, -4, 0], boxShadow: ["0 10px 15px rgba(0,0,0,0.1)", "0 15px 30px rgba(0,96,172,0.25)", "0 10px 15px rgba(0,0,0,0.1)"] }
+                  : { y: [0, -8, 0] }
+              }
+              transition={{
+                duration: siteSettings.animationStyle === "bounce" ? 3.5 : 4,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+            >
               <div className="bg-[#d0e4ff] p-1 md:p-1.5 rounded-full"><span className="material-symbols-outlined text-primary text-[12px] md:text-sm">menu_book</span></div>
               <span className="text-[10px] md:text-sm font-semibold text-on-surface">📚 Makalah</span>
-            </div>
+            </motion.div>
             
-            <div className="absolute bottom-6 md:bottom-12 left-2 md:left-4 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 animate-float-delay z-20 shadow-lg scale-90 md:scale-100">
+            {/* Sticker Badge 2: Coding */}
+            <motion.div 
+              className="absolute bottom-6 md:bottom-12 left-2 md:left-4 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 z-20 shadow-lg scale-90 md:scale-100 cursor-pointer"
+              whileHover={{ scale: 1.15, rotate: -3 }}
+              animate={
+                siteSettings.animationStyle === "bounce"
+                  ? { y: [0, -12, 0], rotate: [0, -4, 4, 0] }
+                  : siteSettings.animationStyle === "glow"
+                  ? { y: [0, -4, 0], boxShadow: ["0 10px 15px rgba(0,0,0,0.1)", "0 15px 30px rgba(0,96,172,0.25)", "0 10px 15px rgba(0,0,0,0.1)"] }
+                  : { y: [0, -10, 0] }
+              }
+              transition={{
+                duration: siteSettings.animationStyle === "bounce" ? 3.2 : 4.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 0.5
+              }}
+            >
               <div className="bg-[#d4e3ff] p-1 md:p-1.5 rounded-full"><span className="material-symbols-outlined text-primary text-[12px] md:text-sm">code</span></div>
               <span className="text-[10px] md:text-sm font-semibold text-on-surface">💻 Coding</span>
-            </div>
+            </motion.div>
             
-            <div className="absolute top-1/3 right-0 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 animate-float-slow z-20 shadow-lg scale-90 md:scale-100">
+            {/* Sticker Badge 3: Presentasi */}
+            <motion.div 
+              className="absolute top-1/3 right-0 glass-panel px-3 md:px-4 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center gap-2 z-20 shadow-lg scale-90 md:scale-100 cursor-pointer"
+              whileHover={{ scale: 1.15, rotate: 2 }}
+              animate={
+                siteSettings.animationStyle === "bounce"
+                  ? { y: [0, -18, 0], rotate: [0, 3, -3, 0] }
+                  : siteSettings.animationStyle === "glow"
+                  ? { y: [0, -4, 0], boxShadow: ["0 10px 15px rgba(0,0,0,0.1)", "0 15px 30px rgba(0,96,172,0.25)", "0 10px 15px rgba(0,0,0,0.1)"] }
+                  : { y: [0, -12, 0] }
+              }
+              transition={{
+                duration: siteSettings.animationStyle === "bounce" ? 3.8 : 5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1
+              }}
+            >
               <div className="bg-[#ffdea4] p-1 md:p-1.5 rounded-full"><span className="material-symbols-outlined text-[#7b5800] text-[12px] md:text-sm">monitoring</span></div>
               <span className="text-[10px] md:text-sm font-semibold text-on-surface">📊 Presentasi</span>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>

@@ -1,21 +1,23 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense, lazy, useCallback } from "react";
 import LandingPage from "./components/LandingPage";
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
-import DashboardOverview from "./components/DashboardOverview";
-import UserManagement from "./components/UserManagement";
-import TestimonialManagement from "./components/TestimonialManagement";
-import ServiceManagement from "./components/ServiceManagement";
-import ChatCenter from "./components/ChatCenter";
-import OrderManagement from "./components/OrderManagement";
-import AISettings from "./components/AISettings";
-import AnalyticsView from "./components/AnalyticsView";
-import PlatformSettings from "./components/PlatformSettings";
 import AccessDenied from "./components/AccessDenied";
-import RoleManagement from "./components/RoleManagement";
-import AuditLogs from "./components/AuditLogs";
-import ErrorMonitoring from "./components/ErrorMonitoring";
 import { ChatSession, AdminUser } from "./types";
+
+// Lazy load admin components to split bundles and improve performance
+const DashboardOverview = lazy(() => import("./components/DashboardOverview"));
+const UserManagement = lazy(() => import("./components/UserManagement"));
+const TestimonialManagement = lazy(() => import("./components/TestimonialManagement"));
+const ServiceManagement = lazy(() => import("./components/ServiceManagement"));
+const ChatCenter = lazy(() => import("./components/ChatCenter"));
+const OrderManagement = lazy(() => import("./components/OrderManagement"));
+const AISettings = lazy(() => import("./components/AISettings"));
+const AnalyticsView = lazy(() => import("./components/AnalyticsView"));
+const PlatformSettings = lazy(() => import("./components/PlatformSettings"));
+const RoleManagement = lazy(() => import("./components/RoleManagement"));
+const AuditLogs = lazy(() => import("./components/AuditLogs"));
+const ErrorMonitoring = lazy(() => import("./components/ErrorMonitoring"));
 
 // Dynamic view security matrix mapping modules to authorization roles
 const VIEW_ALLOWED_ROLES: Record<string, string[]> = {
@@ -181,7 +183,7 @@ export default function App() {
 
   const waitingAdminCount = activeSessions.filter(s => s.status === "waiting_admin").length;
 
-  const handleLogout = async () => {
+  const handleLogout = useCallback(async () => {
     if (currentUser) {
       try {
         await fetch("/api/auth/logout", {
@@ -198,7 +200,7 @@ export default function App() {
     setCurrentUser(null);
     setCurrentView("public");
     window.location.hash = ""; // Clear hash on logout to prevent auto-relogin loops
-  };
+  }, [currentUser]);
 
   const getFirstAllowedView = (p: any): string => {
     if (p.dashboard) return "dashboard";
@@ -315,6 +317,9 @@ export default function App() {
   else if (currentView === "analytics") isViewAllowed = !!userPermissions.analytics;
   else if (currentView === "settings") isViewAllowed = !!userPermissions.settings;
 
+  const handleCloseSidebar = useCallback(() => setIsSidebarOpen(false), []);
+  const handleOpenSidebar = useCallback(() => setIsSidebarOpen(true), []);
+
   return (
     <div className={`flex h-screen bg-[#0F172A] text-white select-none relative overflow-hidden admin-dashboard theme-${theme}`}>
       
@@ -324,9 +329,9 @@ export default function App() {
         setCurrentView={setCurrentView} 
         notifyCount={waitingAdminCount} 
         isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        onClose={handleCloseSidebar}
         onLogout={handleLogout}
-        userRole={currentUser.role}
+        userRole={currentUser?.role}
         userPermissions={userPermissions}
       />
 
@@ -339,7 +344,7 @@ export default function App() {
           searchQuery={searchQuery} 
           setSearchQuery={setSearchQuery} 
           notifyCount={waitingAdminCount}
-          onMenuClick={() => setIsSidebarOpen(true)}
+          onMenuClick={handleOpenSidebar}
           onLogout={handleLogout}
           currentUser={currentUser}
         />
@@ -356,7 +361,14 @@ export default function App() {
               }}
             />
           ) : (
-            <>
+            <Suspense fallback={
+              <div className="flex items-center justify-center h-full w-full">
+                <div className="flex flex-col items-center gap-4">
+                  <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+                  <span className="text-sm font-medium text-slate-400">Loading module...</span>
+                </div>
+              </div>
+            }>
               {currentView === "dashboard" && <DashboardOverview searchQuery={searchQuery} />}
               {currentView === "audit_logs" && <AuditLogs />}
               {currentView === "error_monitoring" && <ErrorMonitoring />}
@@ -376,7 +388,7 @@ export default function App() {
                   defaultTab={currentUser.role === "Content Manager" ? "landing" : "general"}
                 />
               )}
-            </>
+            </Suspense>
           )}
         </main>
 

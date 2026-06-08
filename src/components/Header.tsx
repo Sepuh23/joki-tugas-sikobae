@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction } from "react";
+import React, { Dispatch, SetStateAction } from "react";
 import { AdminUser } from "../types";
 
 interface HeaderProps {
@@ -12,7 +12,7 @@ interface HeaderProps {
   currentUser?: AdminUser | null;
 }
 
-export default function Header({ 
+const Header = React.memo(function Header({ 
   currentView, 
   setCurrentView, 
   searchQuery, 
@@ -135,4 +135,6 @@ export default function Header({
 
     </header>
   );
-}
+});
+
+export default Header;

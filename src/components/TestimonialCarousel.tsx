@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Testimonial } from "../types";
 
@@ -6,9 +6,11 @@ interface TestimonialCarouselProps {
   testimonials: Testimonial[];
 }
 
-export default function TestimonialCarousel({ testimonials }: TestimonialCarouselProps) {
-  // Sorting newest first as requested
-  const sortedTestimonials = [...testimonials].reverse();
+const TestimonialCarousel = React.memo(({ testimonials }: TestimonialCarouselProps) => {
+  // Memoize sorting newest first to prevent unnecessary re-computations
+  const sortedTestimonials = useMemo(() => {
+    return [...testimonials].reverse();
+  }, [testimonials]);
 
   // Calculate Average Rating
   const totalReviews = 1247 + sortedTestimonials.length;
@@ -98,4 +100,6 @@ export default function TestimonialCarousel({ testimonials }: TestimonialCarouse
       `}} />
     </div>
   );
-}
+});
+
+export default TestimonialCarousel;

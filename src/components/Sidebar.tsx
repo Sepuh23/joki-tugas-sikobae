@@ -1,4 +1,4 @@
-import { Dispatch, SetStateAction, useState, useEffect } from "react";
+import React, { Dispatch, SetStateAction, useState, useEffect } from "react";
 
 interface SidebarProps {
   currentView: string;
@@ -11,7 +11,7 @@ interface SidebarProps {
   userPermissions?: Record<string, boolean>;
 }
 
-export default function Sidebar({ 
+const Sidebar = React.memo(function Sidebar({ 
   currentView, 
   setCurrentView, 
   notifyCount = 2, 
@@ -175,4 +175,6 @@ export default function Sidebar({
       </aside>
     </>
   );
-}
+});
+
+export default Sidebar;

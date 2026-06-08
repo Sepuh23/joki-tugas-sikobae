@@ -928,84 +928,43 @@ export default function LandingPage() {
                 className="fixed top-0 bottom-0 right-0 w-[300px] sm:w-[320px] bg-white/95 dark:bg-[#0c1322]/95 backdrop-blur-xl z-[150] shadow-2xl border-l border-slate-200/40 dark:border-slate-800/40 flex flex-col p-6 lg:hidden"
               >
                 {/* Header */}
-                <div className="flex justify-between items-center mb-8 border-b border-slate-150/80 dark:border-slate-800/60 pb-5 select-none">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-md">
-                      <Sparkles className="w-4.5 h-4.5 animate-pulse" />
-                    </div>
-                    <span className="font-display font-extrabold text-lg bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                <div className="flex justify-between items-center mb-8 border-b border-slate-200 dark:border-slate-800/60 pb-5 select-none">
+                  <div className="flex items-center gap-3">
+                    {siteSettings?.logo && (siteSettings.logo.startsWith("data:") || siteSettings.logo.startsWith("http")) ? (
+                      <img src={siteSettings.logo} alt="Sikobae Logo" className="w-8 h-8 object-contain rounded" />
+                    ) : (
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-white shadow-md">
+                        <Sparkles className="w-4 h-4" />
+                      </div>
+                    )}
+                    <span className="font-display font-extrabold text-lg text-slate-800 dark:text-slate-100">
                       Sikobae Menu
                     </span>
                   </div>
                   <button 
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="p-2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-850 rounded-full flex items-center justify-center transition-all cursor-pointer hover:rotate-90 duration-300 font-bold"
+                    className="p-2 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50 rounded-full flex items-center justify-center transition-all cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
                 
-                {/* Navigation Links with stagger */}
+                {/* Navigation Links using pure CSS transitions for performance */}
                 <div className="flex flex-col gap-2 relative">
-                  {mobileLinks.map((link, idx) => {
+                  {mobileLinks.map((link) => {
                     const LinkIcon = link.icon;
-                    const isHovered = hoveredMenuIdx === idx;
                     return (
-                      <motion.div
+                      <a 
                         key={link.name}
-                        initial={{ opacity: 0, x: 25 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: idx * 0.06 }}
-                        className="relative"
-                        onMouseEnter={() => setHoveredMenuIdx(idx)}
-                        onMouseLeave={() => setHoveredMenuIdx(null)}
+                        href={link.href} 
+                        onClick={() => setIsMobileMenuOpen(false)} 
+                        className="group flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-200 ease-in-out text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 active:scale-[0.98] cursor-pointer"
                       >
-                        <a 
-                          href={link.href} 
-                          onClick={() => setIsMobileMenuOpen(false)} 
-                          className="relative z-10 w-full px-4 py-3.5 rounded-xl flex items-center justify-between group transition-all"
-                        >
-                          <div className="flex items-center gap-4">
-                            {/* Accent indicator glow left border */}
-                            <div className={`absolute left-0 top-1/4 bottom-1/4 w-1 rounded-r bg-primary transition-all duration-300 origin-left scale-y-0 ${isHovered ? 'scale-y-100 opacity-100' : 'opacity-0'}`} />
-                            
-                            <div className={`p-2 rounded-lg transition-all duration-300 ${
-                              isHovered 
-                                ? "bg-primary/20 text-primary scale-110 shadow-[0_0_15px_rgba(var(--color-primary-rgb),0.2)]" 
-                                : "bg-slate-100 dark:bg-slate-850 text-slate-500 dark:text-slate-400"
-                            }`}>
-                              <LinkIcon className="w-4.5 h-4.5" />
-                            </div>
-                            <span className={`font-semibold text-sm transition-all duration-300 ${
-                              isHovered
-                                ? "text-primary translate-x-1 font-bold"
-                                : "text-slate-700 dark:text-slate-300"
-                            }`}>
-                              {link.name}
-                            </span>
-                          </div>
-                          
-                          <ChevronRight className={`w-4 h-4 transition-all duration-300 ${
-                            isHovered 
-                              ? "text-primary translate-x-0.5 opacity-100" 
-                              : "text-slate-400 dark:text-slate-500 opacity-60"
-                          }`} />
-                        </a>
-
-                        {/* Premium mobile background hover highlight capsule */}
-                        <AnimatePresence>
-                          {isHovered && (
-                            <motion.div
-                              layoutId="mobileMenuHover"
-                              initial={{ opacity: 0, scale: 0.95 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                              className="absolute inset-0 bg-slate-100/60 dark:bg-slate-850/60 rounded-xl pointer-events-none z-0"
-                            />
-                          )}
-                        </AnimatePresence>
-                      </motion.div>
+                        <div className="text-cyan-600 dark:text-cyan-400 group-hover:text-primary dark:group-hover:text-cyan-300 transition-colors duration-200">
+                          <LinkIcon className="w-[18px] h-[18px]" strokeWidth={2.5} />
+                        </div>
+                        <span className="font-semibold text-base">{link.name}</span>
+                      </a>
                     );
                   })}
                 </div>

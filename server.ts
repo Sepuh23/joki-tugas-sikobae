@@ -1203,7 +1203,23 @@ app.post("/api/settings", (req, res) => {
   } = req.body;
   if (websiteName !== undefined) settings.websiteName = websiteName;
   if (logo !== undefined) settings.logo = logo;
-  if (whatsapp !== undefined) settings.whatsapp = whatsapp;
+  if (whatsapp !== undefined) {
+    const cleanWA = whatsapp.replace(/\D/g, "");
+    const formattedWA = cleanWA.startsWith("0") ? "62" + cleanWA.slice(1) : cleanWA;
+    const oldWA = settings.whatsapp;
+    settings.whatsapp = formattedWA;
+
+    // Dynamically update existing services' WhatsApp links if they point to direct stale settings
+    if (oldWA) {
+      services.forEach(srv => {
+        if (srv.whatsappLink && srv.whatsappLink.includes(oldWA)) {
+          srv.whatsappLink = srv.whatsappLink.replace(oldWA, formattedWA);
+        } else if (srv.whatsappLink && srv.whatsappLink.includes("6285950077731")) {
+          srv.whatsappLink = srv.whatsappLink.replace("6285950077731", formattedWA);
+        }
+      });
+    }
+  }
   if (instagram !== undefined) settings.instagram = instagram;
   if (email !== undefined) settings.email = email;
   if (businessInfo !== undefined) settings.businessInfo = businessInfo;

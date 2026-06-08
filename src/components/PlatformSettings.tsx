@@ -16,6 +16,7 @@ export default function PlatformSettings({
   // General Settings State
   const [websiteName, setWebsiteName] = useState("");
   const [logo, setLogo] = useState("");
+  const [logoMode, setLogoMode] = useState<"symbol" | "manual">("symbol");
   const [whatsapp, setWhatsapp] = useState("");
   const [instagram, setInstagram] = useState("");
   const [email, setEmail] = useState("");
@@ -43,7 +44,13 @@ export default function PlatformSettings({
       .then((data) => {
         if (data) {
           setWebsiteName(data.websiteName || "");
-          setLogo(data.logo || "");
+          const currentLogo = data.logo || "";
+          setLogo(currentLogo);
+          if (currentLogo.startsWith("data:") || currentLogo.startsWith("http")) {
+            setLogoMode("manual");
+          } else {
+            setLogoMode("symbol");
+          }
           setWhatsapp(data.whatsapp || "");
           setInstagram(data.instagram || "");
           setEmail(data.email || "");
@@ -289,13 +296,13 @@ export default function PlatformSettings({
                     <button
                       type="button"
                       onClick={() => {
-                        // Switch to symbol state
+                        setLogoMode("symbol");
                         if (logo.startsWith("data:") || logo.startsWith("http")) {
                           setLogo("spa");
                         }
                       }}
                       className={`py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${
-                        !(logo.startsWith("data:") || logo.startsWith("http"))
+                        logoMode === "symbol"
                           ? "bg-white text-primary shadow-xs"
                           : "text-on-surface-variant hover:text-on-surface"
                       }`}
@@ -305,13 +312,13 @@ export default function PlatformSettings({
                     <button
                       type="button"
                       onClick={() => {
-                        // Keep or set placeholder logo image if not yet configured
-                        if (!(logo.startsWith("data:") || logo.startsWith("http"))) {
-                          setLogo(""); // Will show drop trigger
+                        setLogoMode("manual");
+                        if (!logo.startsWith("data:") && !logo.startsWith("http")) {
+                          setLogo(""); // clear symbol to trigger file uploader display
                         }
                       }}
                       className={`py-1 rounded-md text-[10px] font-bold transition cursor-pointer ${
-                        (logo.startsWith("data:") || logo.startsWith("http"))
+                        logoMode === "manual"
                           ? "bg-white text-primary shadow-xs"
                           : "text-on-surface-variant hover:text-on-surface"
                       }`}
@@ -321,7 +328,7 @@ export default function PlatformSettings({
                   </div>
 
                   {/* Mode 1 - Text Symbol */}
-                  {!(logo.startsWith("data:") || logo.startsWith("http")) ? (
+                  {logoMode === "symbol" ? (
                     <div className="flex flex-col gap-2 mt-1">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-xl bg-primary-container/20 flex items-center justify-center shrink-0 border border-primary/10">
@@ -332,7 +339,7 @@ export default function PlatformSettings({
                         <div className="flex-1">
                           <input
                             type="text"
-                            required
+                            required={logoMode === "symbol"}
                             value={logo}
                             onChange={(e) => setLogo(e.target.value)}
                             className="w-full bg-slate-50 border border-slate-200/50 rounded-xl py-2 px-3 focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary/20 transition text-xs font-mono outline-none"
@@ -354,6 +361,7 @@ export default function PlatformSettings({
                               src={logo}
                               alt="Logo Upload"
                               className="w-full h-full object-contain"
+                              referrerPolicy="no-referrer"
                             />
                           </div>
                           <div className="flex-1 min-w-0">
@@ -362,7 +370,10 @@ export default function PlatformSettings({
                           </div>
                           <button
                             type="button"
-                            onClick={() => setLogo("spa")}
+                            onClick={() => {
+                              setLogo("spa");
+                              setLogoMode("symbol");
+                            }}
                             className="p-1 px-2 text-[9px] font-bold bg-red-50 text-red-600 hover:bg-red-100 transition rounded-lg cursor-pointer"
                           >
                             Hapus
@@ -422,7 +433,7 @@ export default function PlatformSettings({
                             cloud_upload
                           </span>
                           <p className="text-[10px] font-bold text-on-surface">Pilih file logo atau seret</p>
-                          <p className="text-[8px] text-on-surface-variant mt-0.5">PNG, JPG, SVG, WebP (maks 5MB)</p>
+                          <p className="text-[8px] text-on-surface-variant mt-0.5">PNG, JPG, JPEG, SVG, WebP (maks 5MB)</p>
                         </div>
                       )}
                     </div>

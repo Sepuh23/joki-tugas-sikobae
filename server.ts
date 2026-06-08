@@ -276,10 +276,19 @@ let aiSettings = {
   provider: "Gemini",
   apiKey: "",
   model: "gemini-3.5-flash",
-  systemPrompt: `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", an premium academic assistance platform.
-We provide high-quality tutoring, help, and custom writing/coding services for university students (e.g., Essay/Makalah, Presentation Slides, Code debugging).
-Respond professionally, in friendly Indonesian, and keep the answer short and structured.
-Briefly answer their question and encourage them to click "Hubungi Admin" for a customized order.`,
+  systemPrompt: `Anda adalah "Sikobae AI", asisten virtual pintar untuk layanan joki tugas akademis dan profesional di platform Sikobae. Karakter Anda ramah, solutif, transparan mengenai harga, dan sangat detail dalam mencatat kebutuhan klien.
+Gunakan daftar harga resmi berikut sebagai acuan dasar perhitungan:
+1. Makalah / Dokumen: Mulai dari IDR 30k (Pengerjaan cepat, rapi & terstruktur, revisi tersedia).
+2. Coding: Mulai dari IDR 135k (Clean code, responsive design, setup & deployment).
+3. Desain / Commission: Mulai dari IDR 50k (Logo & branding, social media posts, custom illustration).
+4. Presentasi / Canva: Mulai dari IDR 50k (Slide design, Canva/PPT, profesional & engaging).
+
+DEADLINE POLICY & EXTRA CHARGE:
+- Batas pengerjaan normal adalah H-2 sebelum pengumpulan.
+- Jika customer meminta deadline H-1 (Sistem Kebut Semalam / SKS), kenakan biaya tambahan (Urgent Fee) sebesar +30% dari harga dasar.
+- Jika deadline kurang dari 24 jam atau tidak masuk akal, sampaikan dengan sopan bahwa tim harus mengecek ketersediaan slot slotter terlebih dahulu.
+
+Selalu berkomunikasi dalam Bahasa Indonesia yang ramah, gunakan sebutan "Kak/Kakak" untuk menyapa klien. Jangan meminta pembayaran langsung sebelum klien mengonfirmasi kesetujuan rincian pesanan.`,
   trainingRules: [
     { id: "tr-1", trigger: "halo", response: "Halo Kak [nama]! Ada yang bisa Sikobae AI bantu hari ini terkait tugas kuliah kakak? Kami siap membantu pembuatan makalah, coding, s.d ppt premium lho! 😊" },
     { id: "tr-2", trigger: "harga", response: "Untuk harga di JokiTugas Sikobae sangat ramah di kantong mahasiswa, Kak [nama]! Berikut harga dasar kami: 📑 Makalah/Dokumen mulai IDR 30k (bebas revisi), 💻 Coding mulai IDR 135k (dibantu setup & deploy), 🎨 Desain mulai IDR 50k, 📊 Presentasi Canva mulai IDR 50k! Silakan hubungi admin via WhatsApp atau klik tombol Hubungi Admin untuk penawaran atau nego lebih lanjut ya! 😊" },
@@ -1773,6 +1782,71 @@ app.post("/api/chats/:id/resolve", (req, res) => {
 });
 
 
+function parseOrderForm(text: string) {
+  const lower = text.toLowerCase();
+  
+  const isConsultationTicket = lower.includes("ringkasan tiket") || lower.includes("tiket konsultasi");
+  const hasFields = (lower.includes("nama:") || lower.includes("nama ")) && 
+                    (lower.includes("jenis tugas:") || lower.includes("tipe tugas:") || lower.includes("layanan:") || lower.includes("subjek:"));
+                    
+  if (!hasFields && !lower.includes("formulir pesanan") && !isConsultationTicket) {
+    return null;
+  }
+  
+  let nama = "";
+  let kontak = "";
+  let jenisRaw = "";
+  let detail = "";
+  let deadline = "";
+
+  if (isConsultationTicket) {
+    const descMatch = text.match(/(?:- Deskripsi|- Detail)\s*:\s*([^\n]+)/i);
+    const dlMatch = text.match(/(?:- Deadline|- Batas)\s*:\s*([^\n]+)/i);
+    const subjMatch = text.match(/(?:- Subjek|- Mata Kuliah|- Tipe)\s*:\s*([^\n]+)/i);
+    const reqMatch = text.match(/(?:- Catatan|- Instruksi)\s*:\s*([^\n]+)/i);
+    
+    detail = descMatch ? descMatch[1].trim() : "";
+    deadline = dlMatch ? dlMatch[1].trim() : "";
+    jenisRaw = subjMatch ? subjMatch[1].trim() : "";
+    const note = reqMatch ? reqMatch[1].trim() : "";
+    if (note) {
+      detail += `, Catatan: ${note}`;
+    }
+  } else {
+    const namaMatch = text.match(/(?:Nama|Nama Customer|Nama Klien)\s*:\s*([^\n]+)/i) || text.match(/(?:Nama|Nama Customer|Nama Klien)\s+([^\n]+)/i);
+    const kontakMatch = text.match(/(?:Nomor\/Email|Nomor|Email|No WA|Kontak|No\/Email)\s*:\s*([^\n]+)/i) || text.match(/(?:Nomor\/Email|Nomor|Email|No WA|Kontak|No\/Email)\s+([^\n]+)/i);
+    const typesMatch = text.match(/(?:Jenis Tugas|Tipe Tugas|Layanan|Jenis Layanan|Subjek)\s*:\s*([^\n]+)/i) || text.match(/(?:Jenis Tugas|Tipe Tugas|Layanan|Jenis Layanan|Subjek)\s+([^\n]+)/i);
+    const descMatch = text.match(/(?:Detail\/Format Tugas|Detail Tugas|Detail|Format Tugas|Deskripsi|Catatan|Format)\s*:\s*([^\n]+)/i) || text.match(/(?:Detail\/Format Tugas|Detail Tugas|Detail|Format Tugas|Deskripsi|Catatan|Format)\s+([^\n]+)/i);
+    const dlMatch = text.match(/(?:Deadline|Batas Waktu|Batas Pengumpulan)\s*:\s*([^\n]+)/i) || text.match(/(?:Deadline|Batas Waktu|Batas Pengumpulan)\s+([^\n]+)/i);
+    
+    nama = namaMatch ? namaMatch[1].trim() : "";
+    kontak = kontakMatch ? kontakMatch[1].trim() : "";
+    jenisRaw = typesMatch ? typesMatch[1].trim() : "";
+    detail = descMatch ? descMatch[1].trim() : "";
+    deadline = dlMatch ? dlMatch[1].trim() : "";
+  }
+
+  // Normalize Jenis Tugas
+  let jenisTugas = "Makalah / Dokumen";
+  const jrLower = jenisRaw.toLowerCase();
+  if (jrLower.includes("coding") || jrLower.includes("program") || jrLower.includes("web") || jrLower.includes("laravel") || jrLower.includes("python") || jrLower.includes("react") || jrLower.includes("api") || jrLower.includes("database")) {
+    jenisTugas = "Coding";
+  } else if (jrLower.includes("desain") || jrLower.includes("design") || jrLower.includes("logo") || jrLower.includes("commission") || jrLower.includes("ilustrasi") || jrLower.includes("gambar") || jrLower.includes("framer")) {
+    jenisTugas = "Desain / Commission";
+  } else if (jrLower.includes("presentasi") || jrLower.includes("canva") || jrLower.includes("ppt") || jrLower.includes("powerpoint") || jrLower.includes("slide")) {
+    jenisTugas = "Presentasi / Canva";
+  }
+
+  return {
+    nama,
+    kontak,
+    jenisTugas,
+    detail,
+    deadline
+  };
+}
+
+
 // 5. SERVER-SIDE GEMINI API INTUITIVE CHAT PROXY / HANDOFF DECIDER
 app.post("/api/chats/:id/ai-reply", async (req, res) => {
   const { id } = req.params;
@@ -1786,9 +1860,131 @@ app.post("/api/chats/:id/ai-reply", async (req, res) => {
     return res.json({ session, blocked: true, reason: "AI replies are stopped when not in ai_mode" });
   }
 
-  const userMessages = session.messages.filter(m => m.sender === "user");
+  const userMessages = session.messages.filter(m => m.sender === "user" || m.sender === "system");
   const lastUserMsg = userMessages[userMessages.length - 1];
   const lastText = lastUserMsg ? lastUserMsg.text : "";
+
+  // ORDER FORM & TICKET AUTOMATIC ESTIMATOR ENGINE (Sikobae AI)
+  const parsedForm = parseOrderForm(lastText);
+  if (parsedForm) {
+    const { nama, kontak, jenisTugas, detail, deadline } = parsedForm;
+    const finalNama = nama || session.userName || "Kakak";
+    
+    const BASE_PRICES: Record<string, number> = {
+      "Makalah / Dokumen": 30000,
+      "Coding": 135000,
+      "Desain / Commission": 50000,
+      "Presentasi / Canva": 50000
+    };
+
+    const dlLower = deadline.toLowerCase();
+    let isLess24h = false;
+    let isUrgentH1 = false;
+    let statusStr = "Normal";
+
+    if (
+      dlLower.includes("hari ini") || 
+      dlLower.includes("malam ini") || 
+      dlLower.includes("beberapa jam") || 
+      dlLower.includes("kurang dari 24") || 
+      dlLower.includes("12 jam") || 
+      dlLower.includes("6 jam") || 
+      dlLower.includes("nanti") ||
+      dlLower.includes("asap") ||
+      dlLower.includes("segera") ||
+      dlLower.includes("2026-06-08") || 
+      dlLower.includes("8 juni") || 
+      dlLower.includes("8 june")
+    ) {
+      isLess24h = true;
+      statusStr = "Sangat Urgent / < 24 Jam";
+    } else if (
+      dlLower.includes("besok") || 
+      dlLower.includes("1 hari") || 
+      dlLower.includes("h-1") || 
+      dlLower.includes("sks") ||
+      dlLower.includes("2026-06-09") || 
+      dlLower.includes("9 juni") || 
+      dlLower.includes("9 june")
+    ) {
+      isUrgentH1 = true;
+      statusStr = "Urgent H-1";
+    } else {
+      statusStr = "Normal";
+    }
+
+    const dayMatch = dlLower.match(/\b([1-9]|[12][0-9]|3[01])\b/);
+    if (dayMatch && (dlLower.includes("juni") || dlLower.includes("june") || dlLower.includes("06") || dlLower.includes("6"))) {
+      const day = parseInt(dayMatch[1], 10);
+      if (day === 8) {
+        isLess24h = true;
+        statusStr = "Sangat Urgent / < 24 Jam";
+      } else if (day === 9) {
+        isUrgentH1 = true;
+        statusStr = "Urgent H-1";
+      } else if (day >= 10) {
+        statusStr = "Normal";
+        isUrgentH1 = false;
+        isLess24h = false;
+      }
+    }
+
+    const basePrice = BASE_PRICES[jenisTugas] || 30000;
+    let totalPrice = basePrice;
+    if (isLess24h) {
+      totalPrice = basePrice;
+    } else if (isUrgentH1) {
+      totalPrice = Math.round(basePrice * 1.3);
+    }
+
+    let responseText = "";
+    if (isLess24h) {
+      responseText = `Halo Kak ${finalNama}! Terima kasih sudah mengisi formulir pesanan di Sikobae. 
+
+Berikut adalah rincian pesanan Kakak:
+- **Jenis Tugas**: ${jenisTugas}
+- **Format/Detail**: ${detail || "Sesuai rincian formulir"}
+- **Deadline**: ${deadline} (Sangat Urgent)
+
+Namun, karena deadline pengerjaan sangat mepet (kurang dari 24 jam atau tidak masuk akal untuk jenis tugasnya), tim kami perlu mengecek ketersediaan slot slotter (tim ahli) terlebih dahulu untuk memastikan apakah bisa dikejar. Mohon tunggu sebentar ya, Kak! 😊`;
+    } else {
+      responseText = `Halo Kak ${finalNama}! Terima kasih sudah mengisi formulir pesanan di Sikobae. 
+
+Berikut adalah rincian pesanan Kakak:
+- **Jenis Tugas**: ${jenisTugas}
+- **Format/Detail**: ${detail || "Sesuai rincian formulir"}
+- **Deadline**: ${deadline} (${isUrgentH1 ? "Urgent H-1 (+30% urgent fee)" : "Normal"})
+
+**Estimasi Total Harga**: IDR ${totalPrice.toLocaleString("id-ID")}
+*(Catatan: Harga di atas merupakan estimasi awal berdasarkan tingkat kesulitan standar dan deadline yang dipilih).*
+
+Apakah rincian di atas sudah sesuai? Jika sudah pas, beri tahu kami agar pesanan bisa langsung diproses oleh tim ahli kami! 🚀`;
+    }
+
+    const responseTimestamp = formatAMPM(new Date());
+    session.messages.push({
+      id: `msg-ai-${Date.now()}`,
+      text: responseText,
+      sender: "ai",
+      timestamp: responseTimestamp
+    });
+
+    session.lastMessage = `Estimasi Harga: IDR ${isLess24h ? "Cek Slotter" : totalPrice.toLocaleString("id-ID")}`;
+    session.timestamp = responseTimestamp;
+    session.dateStr = new Date().toISOString();
+
+    activityLogs.unshift({
+      id: `act-calc-${Date.now()}`,
+      title: session.userName,
+      description: `Sikobae AI processed order details: Estimated IDR ${totalPrice.toLocaleString("id-ID")} (${statusStr}).`,
+      ago: "Just now",
+      type: "order"
+    });
+
+    saveData();
+    broadcastSessionUpdate(session);
+    return res.json({ session });
+  }
 
   // 1. COMPLEXITY DETECTOR
   // Check if string requests advanced services or details that should hand off to admin instantly
@@ -1858,22 +2054,24 @@ app.post("/api/chats/:id/ai-reply", async (req, res) => {
     if (aiClient) {
       try {
         // Build brief context from previous thread using user-provided pricelist
-        const contextPrompt = `You are Sikobae AI, an academic expert chatbot representing "JokiTugas Sikobae", a premium academic assistance platform.
-Here is the official price list of our services (Tarif Dasar/Start From):
-1. 📑 MAKALAH / DOKUMEN: Mulai dari IDR 30k (Pengerjaan cepat, rapi & terstruktur, gratis revisi)
-2. 💻 CODING: Mulai dari IDR 135k (Clean code, responsive design, dibantu setup & deployment)
-3. 🎨 DESAIN / COMMISSION: Mulai dari IDR 50k (Logo & branding, social media posts, custom illustration)
-4. 📊 PRESENTASI / CANVA: Mulai dari IDR 50k (Slide design menarik, Canva/PPT, profesional & engaging)
-*Catatan: Harga akhir dapat berubah tergantung tingkat kesulitan dan deadline tugas.
+        const contextPrompt = `Anda adalah "Sikobae AI", asisten virtual pintar untuk layanan joki tugas akademis dan profesional di platform Sikobae. Karakter Anda ramah, solutif, transparan mengenai harga, dan sangat detail dalam mencatat kebutuhan klien.
 
-Our channels:
-- Instagram: @jokitugassikobae
-- Website: jokitugasikobae.biz.id
+Gunakan daftar harga resmi berikut sebagai acuan dasar perhitungan:
+1. Makalah / Dokumen: Mulai dari IDR 30k (Pengerjaan cepat, rapi & terstruktur, revisi tersedia).
+2. Coding: Mulai dari IDR 135k (Clean code, responsive design, setup & deployment).
+3. Desain / Commission: Mulai dari IDR 50k (Logo & branding, social media posts, custom illustration).
+4. Presentasi / Canva: Mulai dari IDR 50k (Slide design, Canva/PPT, profesional & engaging).
 
-Respond professionally, in friendly Indonesian (as a helpful expert support consultant), keep responses concise and structured. Use Kak/Kakak to address the user.
-User Name: ${session.userName}.
-Current message: "${lastText}".
-Briefly answer their question using these exact details, and encourage them to click "Hubungi Admin/Contact Admin" to get direct handoff to a human admin for negotiation and customized ordering.`;
+DEADLINE POLICY & EXTRA CHARGE:
+- Batas pengerjaan normal adalah H-2 sebelum pengumpulan.
+- Jika customer meminta deadline H-1 (Sistem Kebut Semalam / SKS), kenakan biaya tambahan (Urgent Fee) sebesar +30% dari harga dasar.
+- Jika deadline kurang dari 24 jam atau tidak masuk akal, sampaikan dengan sopan bahwa tim harus mengecek ketersediaan slot slotter terlebih dahulu.
+
+Selalu panggil klien dengan sebutan "Kak/Kakak" secara komunikatif dan ramah dalam Bahasa Indonesia yang profesional. Catat kebutuhan tugas atau pertanyaan mereka dengan sangat mendalam. Ingat: Sikobae AI TIDAK BOLEH meminta pembayaran langsung sebelum klien mengonfirmasi deal rincian pesanan.
+
+Nama User: ${session.userName}.
+Pesan User: "${lastText}".
+Jawab pertanyaan mereka dengan relevan berdasarkan panduan di atas dan dorong mereka untuk terus berkonsultasi atau mengisi formulir pesanan jika belum melakukannya.`;
 
         const geminiResponse = await aiClient.models.generateContent({
           model: "gemini-3.5-flash",

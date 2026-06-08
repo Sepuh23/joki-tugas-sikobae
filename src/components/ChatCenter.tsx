@@ -8,6 +8,28 @@ export default function ChatCenter({ searchQuery }: { searchQuery: string }) {
   const [inputText, setInputText] = useState("");
   const [typingTimer, setTypingTimer] = useState<any>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
+
+  const handleInsertTemplate = (type: string) => {
+    const name = selectedSession?.userName || "";
+    const contact = selectedSession?.userEmail || "";
+    
+    let template = "";
+    if (type === "kosong") {
+      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Makalah / Dokumen\nDetail/Format Tugas: \nDeadline: \n========================`;
+    } else if (type === "makalah") {
+      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Makalah / Dokumen\nDetail/Format Tugas: Pembuatan makalah 5 halaman dengan format APA & riset mendalam.\nDeadline: Besok (H-1)\n========================`;
+    } else if (type === "coding") {
+      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Coding\nDetail/Format Tugas: Pembuatan responsive web landing page menggunakan React + Tailwind.\nDeadline: Lusa (H-2)\n========================`;
+    } else if (type === "desain") {
+      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Desain / Commission\nDetail/Format Tugas: Desain feed Instagram bertema edukasi kuliner, 3 posts.\nDeadline: 3 hari lagi (H-3)\n========================`;
+    } else if (type === "presentasi") {
+      template = `=== FORMULIR PESANAN ===\nNama: ${name}\nNomor/Email: ${contact}\nJenis Tugas: Presentasi / Canva\nDetail/Format Tugas: Bahan slide materi presentasi interaktif dan informatif di Canva, 12 slides.\nDeadline: Besok sore (H-1)\n========================`;
+    }
+    
+    setInputText(template);
+    setShowAttachMenu(false);
+  };
 
   const handleCopyText = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -627,10 +649,68 @@ Berikut adalah daftar harga layanan kami (Tarif Dasar/Start From):
                   </div>
                 )}
 
-                <form onSubmit={handleSendAdminMessage} className="flex items-center gap-3 bg-white border border-[#c1c7d3]/45 rounded-xl p-1.5">
-                  <button type="button" className="p-2 text-outline hover:text-primary transition shrink-0 select-none">
-                    <span className="material-symbols-outlined text-lg">attach_file</span>
-                  </button>
+                <form onSubmit={handleSendAdminMessage} className="flex items-center gap-3 bg-white border border-[#c1c7d3]/45 rounded-xl p-1.5 relative">
+                  <div className="relative">
+                    <button 
+                      type="button" 
+                      onClick={() => setShowAttachMenu(!showAttachMenu)}
+                      className="p-2 text-outline hover:text-primary transition shrink-0 select-none cursor-pointer flex items-center justify-center rounded-lg hover:bg-slate-50"
+                      title="Sikobae Order Templates"
+                    >
+                      <span className="material-symbols-outlined text-lg">attach_file</span>
+                    </button>
+
+                    {showAttachMenu && (
+                      <div className="absolute bottom-12 left-0 w-64 bg-white border border-slate-200/80 shadow-2xl rounded-2xl p-3 z-50 text-left animate-in fade-in slide-in-from-bottom-2 duration-150">
+                        <div className="text-[9px] uppercase font-bold text-slate-400 mb-2 px-1 tracking-wider flex items-center gap-1">
+                          <span className="material-symbols-outlined text-xs text-primary font-bold">assignment</span>
+                          Template Formulir Pesanan
+                        </div>
+                        <div className="space-y-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleInsertTemplate("kosong")}
+                            className="w-full text-left px-2 py-1.5 text-xs text-slate-700 hover:bg-primary/5 hover:text-primary rounded-lg transition-all font-medium flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-xs">edit_note</span>
+                            📄 Formulir Kosong
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInsertTemplate("makalah")}
+                            className="w-full text-left px-2 py-1.5 text-xs text-slate-700 hover:bg-primary/5 hover:text-primary rounded-lg transition-all font-medium flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-xs">book</span>
+                            📑 Makalah / Dokumen Form
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInsertTemplate("coding")}
+                            className="w-full text-left px-2 py-1.5 text-xs text-slate-700 hover:bg-primary/5 hover:text-primary rounded-lg transition-all font-medium flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-xs">code</span>
+                            💻 Coding Project Form
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInsertTemplate("desain")}
+                            className="w-full text-left px-2 py-1.5 text-xs text-slate-700 hover:bg-primary/5 hover:text-primary rounded-lg transition-all font-medium flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-xs">palette</span>
+                            🎨 Desain / Comm Form
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleInsertTemplate("presentasi")}
+                            className="w-full text-left px-2 py-1.5 text-xs text-slate-700 hover:bg-primary/5 hover:text-primary rounded-lg transition-all font-medium flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-xs">analytics</span>
+                            📊 Presentasi / Canva Form
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                   
                   <input 
                     type="text" 

@@ -17,7 +17,7 @@ const AnalyticsView = lazy(() => import("./components/AnalyticsView"));
 const PlatformSettings = lazy(() => import("./components/PlatformSettings"));
 const RoleManagement = lazy(() => import("./components/RoleManagement"));
 const AuditLogs = lazy(() => import("./components/AuditLogs"));
-const ErrorMonitoring = lazy(() => import("./components/ErrorMonitoring"));
+const SystemAlerts = lazy(() => import("./components/SystemAlerts"));
 
 // Dynamic view security matrix mapping modules to authorization roles
 const VIEW_ALLOWED_ROLES: Record<string, string[]> = {
@@ -36,7 +36,8 @@ export default function App() {
   const [currentView, setCurrentView] = useState<string>(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash;
-      if (hash === "#/admin" || hash === "#admin") {
+      const pathname = window.location.pathname;
+      if (hash === "#/admin" || hash === "#admin" || pathname === "/admin" || pathname === "/admin/") {
         const savedSession = sessionStorage.getItem("currentAdminUser");
         const savedLocal = localStorage.getItem("currentAdminUser");
         if (savedSession || savedLocal) {
@@ -92,9 +93,10 @@ export default function App() {
   
   // URL Hash Router for hidden admin access
   useEffect(() => {
-    const handleHashChange = () => {
+    const handleNavigationChange = () => {
       const hash = window.location.hash;
-      if (hash === "#/admin" || hash === "#admin") {
+      const pathname = window.location.pathname;
+      if (hash === "#/admin" || hash === "#admin" || pathname === "/admin" || pathname === "/admin/") {
         if (!currentUser) {
           setCurrentView("admin_login_trigger");
         } else {
@@ -102,9 +104,13 @@ export default function App() {
         }
       }
     };
-    window.addEventListener("hashchange", handleHashChange);
-    handleHashChange(); // Initial check
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    window.addEventListener("hashchange", handleNavigationChange);
+    window.addEventListener("popstate", handleNavigationChange);
+    handleNavigationChange(); // Initial check
+    return () => {
+      window.removeEventListener("hashchange", handleNavigationChange);
+      window.removeEventListener("popstate", handleNavigationChange);
+    };
   }, [currentUser]);
 
   // Sentry-style real-time unhandled exception telemetry collection
@@ -213,6 +219,9 @@ export default function App() {
     setCurrentUser(null);
     setCurrentView("public");
     window.location.hash = ""; // Clear hash on logout to prevent auto-relogin loops
+    if (window.location.pathname === "/admin" || window.location.pathname === "/admin/") {
+      window.history.pushState({}, "", "/");
+    }
   }, [currentUser]);
 
   const getFirstAllowedView = (p: any): string => {
@@ -285,6 +294,9 @@ export default function App() {
         onBack={() => {
           setCurrentView("public");
           window.location.hash = "";
+          if (window.location.pathname === "/admin" || window.location.pathname === "/admin/") {
+            window.history.pushState({}, "", "/");
+          }
         }} 
       />
     );
@@ -384,7 +396,7 @@ export default function App() {
             }>
               {currentView === "dashboard" && <DashboardOverview searchQuery={searchQuery} />}
               {currentView === "audit_logs" && <AuditLogs />}
-              {currentView === "error_monitoring" && <ErrorMonitoring />}
+              {currentView === "error_monitoring" && <SystemAlerts />}
               {currentView === "users" && <UserManagement searchQuery={searchQuery} />}
               {currentView === "role_management" && <RoleManagement searchQuery={searchQuery} />}
               {currentView === "testimonials" && <TestimonialManagement searchQuery={searchQuery} />}

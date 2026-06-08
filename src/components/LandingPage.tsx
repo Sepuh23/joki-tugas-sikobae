@@ -1176,6 +1176,9 @@ export default function LandingPage() {
             <motion.img 
               src={heroIllustration}
               alt="Hero illustration of a smart academic student working seamlessly" 
+              fetchPriority="high"
+              width={600}
+              height={500}
               className={`w-full h-full object-contain drop-shadow-3xl z-10 ${
                 siteSettings.animationStyle === "float" || siteSettings.animationStyle === "particles" ? "animate-float" : ""
               }`}

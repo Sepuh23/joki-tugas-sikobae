@@ -33,7 +33,20 @@ const VIEW_ALLOWED_ROLES: Record<string, string[]> = {
 };
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<string>("public");
+  const [currentView, setCurrentView] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const hash = window.location.hash;
+      if (hash === "#/admin" || hash === "#admin") {
+        const savedSession = sessionStorage.getItem("currentAdminUser");
+        const savedLocal = localStorage.getItem("currentAdminUser");
+        if (savedSession || savedLocal) {
+          return "dashboard";
+        }
+        return "admin_login_trigger";
+      }
+    }
+    return "public";
+  });
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeSessions, setActiveSessions] = useState<ChatSession[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
